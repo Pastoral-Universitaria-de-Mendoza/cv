@@ -72,6 +72,7 @@ export interface CVData {
   // Paso 4: Estudios y Capacitaciones
   educationLevel: EducationLevel;
   educationStatus: EducationStatus;
+  educationCareer: string;
   educationInstitution: string;
   educationYear: string;
   courses: Course[];
@@ -113,6 +114,7 @@ export const INITIAL_CV_DATA: CVData = {
   independentTasks: [],
   educationLevel: 'Secundario',
   educationStatus: 'Completo',
+  educationCareer: '',
   educationInstitution: '',
   educationYear: '',
   courses: [],

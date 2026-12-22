@@ -1,18 +1,33 @@
 import React from 'react';
-import { CVData, Course, EducationLevel, EducationStatus } from '../types/cv';
+import { CVData, Course, EducationLevel, EducationStatus, LanguageSkill } from '../types/cv';
+import { createId } from '../utils/formatters';
 
 interface Step4Props {
   data: CVData;
   onChange: (updater: Partial<CVData>) => void;
+  showErrors?: boolean;
 }
 
 const LEVELS: EducationLevel[] = ['Primario', 'Secundario', 'Terciario', 'Universitario'];
 const STATUSES: EducationStatus[] = ['Completo', 'En curso', 'Incompleto'];
+const YEAR_META: Record<EducationStatus, { label: string; placeholder: string }> = {
+  Completo: { label: 'Año de egreso', placeholder: 'Ej: 2021' },
+  'En curso': { label: 'Año de inicio de cursado', placeholder: 'Ej: 2026' },
+  Incompleto: { label: 'Último año cursado', placeholder: 'Ej: 2019' },
+};
 
-export const Step4Education: React.FC<Step4Props> = ({ data, onChange }) => {
+export function isLanguageMissingLevel(lang: LanguageSkill): boolean {
+  const name = lang.language.trim();
+  return name !== '' && name !== 'Otro' && !lang.level.trim();
+}
+
+export const Step4Education: React.FC<Step4Props> = ({ data, onChange, showErrors = false }) => {
+  const isHigherEdu =
+    data.educationLevel === 'Terciario' || data.educationLevel === 'Universitario';
+  const yearMeta = YEAR_META[data.educationStatus] || YEAR_META.Completo;
   const addCourse = () => {
     const newCourse: Course = {
-      id: String(Date.now()),
+      id: createId(),
       name: '',
       institution: '',
     };
@@ -42,13 +57,18 @@ export const Step4Education: React.FC<Step4Props> = ({ data, onChange }) => {
               <button
                 key={level}
                 type="button"
+                aria-pressed={selected}
                 onClick={() => onChange({ educationLevel: level })}
-                className={`min-h-[48px] px-3 py-2 font-bold border-2 border-black rounded-lg text-sm sm:text-base ${
-                  selected ? 'bg-black text-white' : 'bg-white text-black'
-                }`}
+                className={`btn ${
+                  selected ? 'btn-primary' : 'btn-outline btn-primary'
+                } min-h-[48px] px-3 py-2 text-sm sm:text-base font-bold`}
               >
-                {selected ? '✓ ' : ''}
-                {level}
+                {selected && (
+                  <span className="text-secondary" aria-hidden="true">
+                    ✓
+                  </span>
+                )}
+                <span>{level}</span>
               </button>
             );
           })}
@@ -64,22 +84,50 @@ export const Step4Education: React.FC<Step4Props> = ({ data, onChange }) => {
               <button
                 key={status}
                 type="button"
+                aria-pressed={selected}
                 onClick={() => onChange({ educationStatus: status })}
-                className={`min-h-[48px] px-3 py-2 font-bold border-2 border-black rounded-lg text-sm sm:text-base ${
-                  selected ? 'bg-black text-white' : 'bg-white text-black'
-                }`}
+                className={`btn ${
+                  selected ? 'btn-primary' : 'btn-outline btn-primary'
+                } min-h-[48px] px-3 py-2 text-sm sm:text-base font-bold`}
               >
-                {selected ? '✓ ' : ''}
-                {status}
+                {selected && (
+                  <span className="text-secondary" aria-hidden="true">
+                    ✓
+                  </span>
+                )}
+                <span>{status}</span>
               </button>
             );
           })}
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
-          <div>
-            <label htmlFor="educationInstitution" className="block font-bold mb-1">
-              Escuela o institución
+        {isHigherEdu && (
+          <fieldset className="fieldset p-0 pt-3">
+            <label
+              htmlFor="educationCareer"
+              className="fieldset-legend text-base font-bold text-base-content pb-1"
+            >
+              Carrera
+            </label>
+            <input
+              id="educationCareer"
+              type="text"
+              value={data.educationCareer}
+              onChange={(e) => onChange({ educationCareer: e.target.value })}
+              placeholder={
+                data.educationLevel === 'Terciario'
+                  ? 'Ej: Enfermería, Tecnicatura en Administración'
+                  : 'Ej: Abogacía, Lic. en Administración'
+              }
+              className="input input-primary w-full min-h-[52px] text-base"
+            />
+          </fieldset>
+        )}
+
+        <div className="grid grid-cols-1 sm:grid-cols-[1fr_auto] sm:items-end gap-3 pt-3">
+          <fieldset className="fieldset p-0 min-w-0">
+            <label htmlFor="educationInstitution" className="fieldset-legend text-base font-bold text-base-content pb-1">
+              {isHigherEdu ? 'Universidad o institución' : 'Escuela'}
             </label>
             <input
               id="educationInstitution"
@@ -87,12 +135,12 @@ export const Step4Education: React.FC<Step4Props> = ({ data, onChange }) => {
               value={data.educationInstitution}
               onChange={(e) => onChange({ educationInstitution: e.target.value })}
               placeholder="Ej: Esc. N° 4-001 / UNCuyo"
-              className="w-full min-h-[52px] px-3 py-2 border-2 border-black rounded-lg bg-white text-black"
+              className="input input-primary w-full min-w-0 min-h-[52px] text-base"
             />
-          </div>
-          <div>
-            <label htmlFor="educationYear" className="block font-bold mb-1">
-              Año de egreso o cursado
+          </fieldset>
+          <fieldset className="fieldset p-0 min-w-0">
+            <label htmlFor="educationYear" className="fieldset-legend text-base font-bold text-base-content pb-1">
+              {yearMeta.label}
             </label>
             <input
               id="educationYear"
@@ -100,50 +148,60 @@ export const Step4Education: React.FC<Step4Props> = ({ data, onChange }) => {
               inputMode="numeric"
               value={data.educationYear}
               onChange={(e) => onChange({ educationYear: e.target.value })}
-              placeholder="Ej: 2021"
-              className="w-full min-h-[52px] px-3 py-2 border-2 border-black rounded-lg bg-white text-black"
+              placeholder={yearMeta.placeholder}
+              className="input input-primary w-36 max-w-full min-h-[52px] text-base"
             />
-          </div>
+          </fieldset>
         </div>
       </div>
 
-      <div className="space-y-4 pt-2 border-t-2 border-black">
+      <div className="divider my-0" />
+
+      <div className="space-y-4">
         <div>
-          <h2 className="font-extrabold text-lg">Cursos de oficios o capacitaciones</h2>
-          <p className="text-base">Ej: CCT, talleres municipales, cursos cortos.</p>
+          <h2 className="font-extrabold text-lg text-accent">
+            Cursos de oficios o capacitaciones
+          </h2>
+          <p className="text-base text-neutral">Ej: CCT, talleres municipales, cursos cortos.</p>
         </div>
 
         {data.courses.map((course, idx) => (
-          <div key={course.id} className="border-2 border-black rounded-lg p-4 space-y-3">
-            <div className="flex items-center justify-between">
-              <span className="font-bold">Curso #{idx + 1}</span>
-              <button
-                type="button"
-                onClick={() => removeCourse(course.id)}
-                className="px-3 py-1 border-2 border-black rounded-lg font-bold text-base"
-              >
-                Quitar
-              </button>
-            </div>
-            <div>
-              <label className="block font-bold mb-1">Nombre del curso</label>
-              <input
-                type="text"
-                value={course.name}
-                onChange={(e) => updateCourse(course.id, { name: e.target.value })}
-                placeholder="Ej: Electricidad domiciliaria"
-                className="w-full min-h-[52px] px-3 py-2 border-2 border-black rounded-lg bg-white text-black"
-              />
-            </div>
-            <div>
-              <label className="block font-bold mb-1">Institución o lugar</label>
-              <input
-                type="text"
-                value={course.institution}
-                onChange={(e) => updateCourse(course.id, { institution: e.target.value })}
-                placeholder="Ej: CCT N° 6-001 / Municipalidad"
-                className="w-full min-h-[52px] px-3 py-2 border-2 border-black rounded-lg bg-white text-black"
-              />
+          <div key={course.id} className="card card-border border-base-300 bg-base-100">
+            <div className="card-body p-4 gap-3">
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-bold text-accent">Curso #{idx + 1}</span>
+                <button
+                  type="button"
+                  onClick={() => removeCourse(course.id)}
+                  className="btn btn-ghost min-h-[44px] px-3 border border-base-300 text-base font-bold shrink-0"
+                >
+                  Quitar
+                </button>
+              </div>
+              <fieldset className="fieldset p-0">
+                <label className="fieldset-legend text-base font-bold text-base-content pb-1">
+                  Nombre del curso
+                </label>
+                <input
+                  type="text"
+                  value={course.name}
+                  onChange={(e) => updateCourse(course.id, { name: e.target.value })}
+                  placeholder="Ej: Electricidad domiciliaria"
+                  className="input input-primary w-full min-h-[52px] text-base"
+                />
+              </fieldset>
+              <fieldset className="fieldset p-0">
+                <label className="fieldset-legend text-base font-bold text-base-content pb-1">
+                  Institución o lugar
+                </label>
+                <input
+                  type="text"
+                  value={course.institution}
+                  onChange={(e) => updateCourse(course.id, { institution: e.target.value })}
+                  placeholder="Ej: CCT N° 6-001 / Municipalidad"
+                  className="input input-primary w-full min-h-[52px] text-base"
+                />
+              </fieldset>
             </div>
           </div>
         ))}
@@ -151,125 +209,166 @@ export const Step4Education: React.FC<Step4Props> = ({ data, onChange }) => {
         <button
           type="button"
           onClick={addCourse}
-          className="w-full min-h-[56px] px-4 py-3 border-2 border-black bg-white text-black font-extrabold rounded-lg active:bg-neutral-200"
+          className="btn btn-dash btn-primary btn-block min-h-[56px] py-3 text-base font-extrabold bg-base-200/60"
         >
           + Agregar un curso o taller
         </button>
       </div>
 
-      <div className="space-y-4 pt-2 border-t-2 border-black">
+      <div className="divider my-0" />
+
+      <div className="space-y-4">
         <div>
-          <h2 className="font-extrabold text-lg">Idiomas</h2>
-          <p className="text-base">Ej: Español nativo, Inglés básico, Portugués.</p>
+          <h2 className="font-extrabold text-lg text-accent">Idiomas</h2>
+          <p className="text-base text-neutral">Ej: Español nativo, Inglés básico, Portugués.</p>
         </div>
 
         {data.languages.map((lang, idx) => {
           const isPreset = lang.language === 'Inglés' || lang.language === 'Portugués';
           const isOther = !isPreset && lang.language !== '';
+          const missingLevel = isLanguageMissingLevel(lang);
+          const showLevelError = showErrors && missingLevel;
+          const levelLabelId = `lang-level-label-${lang.id}`;
+          const levelErrorId = `lang-level-error-${lang.id}`;
           return (
-            <div key={lang.id} className="border-2 border-black rounded-lg p-4 space-y-3">
-              <div className="flex items-center justify-between">
-                <span className="font-bold">Idioma #{idx + 1}</span>
-                <button
-                  type="button"
-                  onClick={() =>
-                    onChange({
-                      languages: data.languages.filter((item) => item.id !== lang.id),
-                    })
-                  }
-                  className="px-3 py-1 border-2 border-black rounded-lg font-bold text-base"
-                >
-                  Quitar
-                </button>
-              </div>
-
-              <div>
-                <label className="block font-bold mb-1.5">Idioma</label>
-                <div className="flex flex-wrap gap-2">
-                  {['Inglés', 'Portugués'].map((preset) => {
-                    const selected = lang.language === preset;
-                    return (
-                      <button
-                        key={preset}
-                        type="button"
-                        onClick={() =>
-                          onChange({
-                            languages: data.languages.map((item) =>
-                              item.id === lang.id ? { ...item, language: preset } : item
-                            ),
-                          })
-                        }
-                        className={`min-h-[44px] px-4 py-2 font-bold border-2 border-black rounded-lg ${
-                          selected ? 'bg-black text-white' : 'bg-white text-black'
-                        }`}
-                      >
-                        {selected ? '✓ ' : ''}
-                        {preset}
-                      </button>
-                    );
-                  })}
+            <div
+              key={lang.id}
+              data-language-error={missingLevel ? 'true' : undefined}
+              className={`card card-border ${
+                showLevelError ? 'border-2 border-error' : 'border-base-300'
+              } bg-base-100`}
+            >
+              <div className="card-body p-4 gap-3">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-bold text-accent">Idioma #{idx + 1}</span>
                   <button
                     type="button"
                     onClick={() =>
                       onChange({
-                        languages: data.languages.map((item) =>
-                          item.id === lang.id
-                            ? { ...item, language: isOther ? item.language : 'Otro' }
-                            : item
-                        ),
+                        languages: data.languages.filter((item) => item.id !== lang.id),
                       })
                     }
-                    className={`min-h-[44px] px-4 py-2 font-bold border-2 border-black rounded-lg ${
-                      isOther ? 'bg-black text-white' : 'bg-white text-black'
-                    }`}
+                    className="btn btn-ghost min-h-[44px] px-3 border border-base-300 text-base font-bold shrink-0"
                   >
-                    {isOther ? '✓ ' : ''}
-                    Otro
+                    Quitar
                   </button>
                 </div>
 
-                {isOther && (
-                  <input
-                    type="text"
-                    value={lang.language === 'Otro' ? '' : lang.language}
-                    onChange={(e) =>
-                      onChange({
-                        languages: data.languages.map((item) =>
-                          item.id === lang.id ? { ...item, language: e.target.value || 'Otro' } : item
-                        ),
-                      })
-                    }
-                    placeholder="Escribí el idioma (ej: Italiano, Francés)"
-                    className="mt-2 w-full min-h-[48px] px-3 py-2 border-2 border-black rounded-lg bg-white text-black"
-                  />
-                )}
-              </div>
+                <div>
+                  <label className="block font-bold mb-1.5">Idioma</label>
+                  <div className="flex flex-wrap gap-2">
+                    {['Inglés', 'Portugués'].map((preset) => {
+                      const selected = lang.language === preset;
+                      return (
+                        <button
+                          key={preset}
+                          type="button"
+                          aria-pressed={selected}
+                          onClick={() =>
+                            onChange({
+                              languages: data.languages.map((item) =>
+                                item.id === lang.id ? { ...item, language: preset } : item
+                              ),
+                            })
+                          }
+                          className={`btn ${
+                            selected ? 'btn-primary' : 'btn-outline btn-primary'
+                          } min-h-[44px] px-4 py-2 text-base font-bold`}
+                        >
+                          {selected && (
+                            <span className="text-secondary" aria-hidden="true">
+                              ✓
+                            </span>
+                          )}
+                          <span>{preset}</span>
+                        </button>
+                      );
+                    })}
+                    <button
+                      type="button"
+                      aria-pressed={isOther}
+                      onClick={() =>
+                        onChange({
+                          languages: data.languages.map((item) =>
+                            item.id === lang.id
+                              ? { ...item, language: isOther ? item.language : 'Otro' }
+                              : item
+                          ),
+                        })
+                      }
+                      className={`btn ${
+                        isOther ? 'btn-primary' : 'btn-outline btn-primary'
+                      } min-h-[44px] px-4 py-2 text-base font-bold`}
+                    >
+                      {isOther && (
+                        <span className="text-secondary" aria-hidden="true">
+                          ✓
+                        </span>
+                      )}
+                      <span>Otro</span>
+                    </button>
+                  </div>
 
-              <div>
-                <label className="block font-bold mb-1.5">Nivel</label>
-                <div className="flex flex-wrap gap-2">
-                  {['Básico', 'Intermedio', 'Avanzado', 'Nativo'].map((lvl) => {
-                    const selected = lang.level === lvl;
-                    return (
-                      <button
-                        key={lvl}
-                        type="button"
-                        onClick={() =>
-                          onChange({
-                            languages: data.languages.map((item) =>
-                              item.id === lang.id ? { ...item, level: lvl } : item
-                            ),
-                          })
-                        }
-                        className={`min-h-[44px] px-3 py-2 font-bold border-2 border-black rounded-lg ${
-                          selected ? 'bg-black text-white' : 'bg-white text-black'
-                        }`}
-                      >
-                        {selected ? '✓ ' : ''}
-                        {lvl}
-                      </button>
-                    );
-                  })}
+                  {isOther && (
+                    <input
+                      type="text"
+                      value={lang.language === 'Otro' ? '' : lang.language}
+                      onChange={(e) =>
+                        onChange({
+                          languages: data.languages.map((item) =>
+                            item.id === lang.id ? { ...item, language: e.target.value || 'Otro' } : item
+                          ),
+                        })
+                      }
+                      placeholder="Escribí el idioma (ej: Italiano, Francés)"
+                      className="input input-primary mt-2 w-full min-h-[48px] text-base"
+                    />
+                  )}
+                </div>
+
+                <div>
+                  <span id={levelLabelId} className="block font-bold mb-1.5">
+                    Nivel{missingLevel && <span className="text-error"> (obligatorio)</span>}
+                  </span>
+                  <div
+                    role="group"
+                    aria-labelledby={levelLabelId}
+                    aria-describedby={showLevelError ? levelErrorId : undefined}
+                    className="flex flex-wrap gap-2"
+                  >
+                    {['Básico', 'Intermedio', 'Avanzado', 'Nativo'].map((lvl) => {
+                      const selected = lang.level === lvl;
+                      return (
+                        <button
+                          key={lvl}
+                          type="button"
+                          aria-pressed={selected}
+                          onClick={() =>
+                            onChange({
+                              languages: data.languages.map((item) =>
+                                item.id === lang.id ? { ...item, level: lvl } : item
+                              ),
+                            })
+                          }
+                          className={`btn ${
+                            selected ? 'btn-primary' : 'btn-outline btn-primary'
+                          } min-h-[44px] px-3 py-2 text-base font-bold`}
+                        >
+                          {selected && (
+                            <span className="text-secondary" aria-hidden="true">
+                              ✓
+                            </span>
+                          )}
+                          <span>{lvl}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                  {showLevelError && (
+                    <p id={levelErrorId} role="alert" className="mt-2 text-sm font-bold text-error">
+                      Elegí un nivel para este idioma antes de continuar.
+                    </p>
+                  )}
                 </div>
               </div>
             </div>
@@ -283,14 +382,14 @@ export const Step4Education: React.FC<Step4Props> = ({ data, onChange }) => {
               languages: [
                 ...data.languages,
                 {
-                  id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+                  id: createId(),
                   language: '',
                   level: '',
                 },
               ],
             })
           }
-          className="w-full min-h-[56px] px-4 py-3 border-2 border-black bg-white text-black font-extrabold rounded-lg active:bg-neutral-200"
+          className="btn btn-dash btn-primary btn-block min-h-[56px] py-3 text-base font-extrabold bg-base-200/60"
         >
           + Agregar idioma
         </button>

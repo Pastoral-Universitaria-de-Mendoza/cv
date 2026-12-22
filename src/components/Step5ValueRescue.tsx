@@ -1,7 +1,7 @@
 import React from 'react';
 import { CVData, LicenseCategory, MobilityType } from '../types/cv';
 import { DIGITAL_TOOLS_OPTIONS } from '../data/mendozaData';
-import { normalizePhoneDisplay } from '../utils/formatters';
+import { createId, normalizePhoneDisplay } from '../utils/formatters';
 
 interface Step5Props {
   data: CVData;
@@ -15,27 +15,41 @@ interface YesNoProps {
 }
 
 const YesNoQuestion: React.FC<YesNoProps> = ({ question, value, onSelect }) => (
-  <div className="border-2 border-black rounded-lg p-4">
-    <p className="font-bold mb-3">{question}</p>
-    <div className="grid grid-cols-2 gap-3">
-      <button
-        type="button"
-        onClick={() => onSelect(true)}
-        className={`min-h-[52px] font-extrabold border-2 border-black rounded-lg ${
-          value === true ? 'bg-black text-white' : 'bg-white text-black'
-        }`}
-      >
-        {value === true ? '✓ ' : ''}Sí
-      </button>
-      <button
-        type="button"
-        onClick={() => onSelect(false)}
-        className={`min-h-[52px] font-extrabold border-2 border-black rounded-lg ${
-          value === false ? 'bg-black text-white' : 'bg-white text-black'
-        }`}
-      >
-        {value === false ? '✓ ' : ''}No
-      </button>
+  <div className="card card-border border-base-300 bg-base-100">
+    <div className="card-body p-4 gap-3">
+      <p className="font-bold text-accent">{question}</p>
+      <div className="grid grid-cols-2 gap-3">
+        <button
+          type="button"
+          aria-pressed={value === true}
+          onClick={() => onSelect(true)}
+          className={`btn ${
+            value === true ? 'btn-primary' : 'btn-outline btn-primary'
+          } min-h-[52px] text-base font-extrabold`}
+        >
+          {value === true && (
+            <span className="text-secondary" aria-hidden="true">
+              ✓
+            </span>
+          )}
+          <span>Sí</span>
+        </button>
+        <button
+          type="button"
+          aria-pressed={value === false}
+          onClick={() => onSelect(false)}
+          className={`btn ${
+            value === false ? 'btn-primary' : 'btn-outline btn-primary'
+          } min-h-[52px] text-base font-extrabold`}
+        >
+          {value === false && (
+            <span className="text-secondary" aria-hidden="true">
+              ✓
+            </span>
+          )}
+          <span>No</span>
+        </button>
+      </div>
     </div>
   </div>
 );
@@ -58,32 +72,39 @@ export const Step5ValueRescue: React.FC<Step5Props> = ({ data, onChange }) => {
         onSelect={(val) => onChange({ fullTimeOrRotating: val })}
       />
 
-      <div className="border-2 border-black rounded-lg p-4">
-        <p className="font-bold mb-2">Turnos en los que podés trabajar</p>
-        <div className="flex flex-wrap gap-2">
-          {['Mañana', 'Tarde', 'Noche'].map((shift) => {
-            const selected = (data.preferredShifts || []).includes(shift);
-            return (
-              <button
-                key={shift}
-                type="button"
-                onClick={() => {
-                  const current = data.preferredShifts || [];
-                  onChange({
-                    preferredShifts: selected
-                      ? current.filter((s) => s !== shift)
-                      : [...current, shift],
-                  });
-                }}
-                className={`min-h-[48px] px-4 py-2 font-bold border-2 border-black rounded-lg ${
-                  selected ? 'bg-black text-white' : 'bg-white text-black'
-                }`}
-              >
-                {selected ? '✓ ' : ''}
-                {shift}
-              </button>
-            );
-          })}
+      <div className="card card-border border-base-300 bg-base-100">
+        <div className="card-body p-4 gap-2">
+          <p className="font-bold text-accent">Turnos en los que podés trabajar</p>
+          <div className="flex flex-wrap gap-2">
+            {['Mañana', 'Tarde', 'Noche'].map((shift) => {
+              const selected = (data.preferredShifts || []).includes(shift);
+              return (
+                <button
+                  key={shift}
+                  type="button"
+                  aria-pressed={selected}
+                  onClick={() => {
+                    const current = data.preferredShifts || [];
+                    onChange({
+                      preferredShifts: selected
+                        ? current.filter((s) => s !== shift)
+                        : [...current, shift],
+                    });
+                  }}
+                  className={`btn ${
+                    selected ? 'btn-primary' : 'btn-outline btn-primary'
+                  } min-h-[48px] px-4 py-2 text-base font-bold`}
+                >
+                  {selected && (
+                    <span className="text-secondary" aria-hidden="true">
+                      ✓
+                    </span>
+                  )}
+                  <span>{shift}</span>
+                </button>
+              );
+            })}
+          </div>
         </div>
       </div>
 
@@ -114,21 +135,24 @@ export const Step5ValueRescue: React.FC<Step5Props> = ({ data, onChange }) => {
           }
         />
         {data.hasLicense === true && (
-          <div className="border-2 border-black rounded-lg p-4">
-            <p className="font-bold mb-2">Categoría del carnet:</p>
-            <div className="grid grid-cols-3 gap-2">
-              {(['Moto', 'Auto', 'Profesional'] as LicenseCategory[]).map((cat) => (
-                <button
-                  key={cat}
-                  type="button"
-                  onClick={() => onChange({ licenseCategory: cat })}
-                  className={`min-h-[48px] font-bold border-2 border-black rounded-lg ${
-                    data.licenseCategory === cat ? 'bg-black text-white' : 'bg-white text-black'
-                  }`}
-                >
-                  {cat}
-                </button>
-              ))}
+          <div className="card card-border border-base-300 bg-base-200/60">
+            <div className="card-body p-4 gap-2">
+              <p className="font-bold text-accent">Categoría del carnet:</p>
+              <div className="flex flex-wrap gap-2">
+                {(['Moto', 'Auto', 'Profesional'] as LicenseCategory[]).map((cat) => (
+                  <button
+                    key={cat}
+                    type="button"
+                    aria-pressed={data.licenseCategory === cat}
+                    onClick={() => onChange({ licenseCategory: cat })}
+                    className={`btn ${
+                      data.licenseCategory === cat ? 'btn-primary' : 'btn-outline btn-primary'
+                    } flex-1 min-w-fit min-h-[48px] px-3 py-2 text-base font-bold`}
+                  >
+                    {cat}
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
         )}
@@ -143,21 +167,24 @@ export const Step5ValueRescue: React.FC<Step5Props> = ({ data, onChange }) => {
           }
         />
         {data.hasMobility === true && (
-          <div className="border-2 border-black rounded-lg p-4">
-            <p className="font-bold mb-2">¿Qué movilidad tenés?</p>
-            <div className="grid grid-cols-3 gap-2">
-              {(['Bici', 'Moto', 'Auto'] as MobilityType[]).map((mob) => (
-                <button
-                  key={mob}
-                  type="button"
-                  onClick={() => onChange({ mobilityType: mob })}
-                  className={`min-h-[48px] font-bold border-2 border-black rounded-lg ${
-                    data.mobilityType === mob ? 'bg-black text-white' : 'bg-white text-black'
-                  }`}
-                >
-                  {mob}
-                </button>
-              ))}
+          <div className="card card-border border-base-300 bg-base-200/60">
+            <div className="card-body p-4 gap-2">
+              <p className="font-bold text-accent">¿Qué movilidad tenés?</p>
+              <div className="flex flex-wrap gap-2">
+                {(['Bici', 'Moto', 'Auto'] as MobilityType[]).map((mob) => (
+                  <button
+                    key={mob}
+                    type="button"
+                    aria-pressed={data.mobilityType === mob}
+                    onClick={() => onChange({ mobilityType: mob })}
+                    className={`btn ${
+                      data.mobilityType === mob ? 'btn-primary' : 'btn-outline btn-primary'
+                    } flex-1 min-w-fit min-h-[48px] px-3 py-2 text-base font-bold`}
+                  >
+                    {mob}
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
         )}
@@ -169,134 +196,153 @@ export const Step5ValueRescue: React.FC<Step5Props> = ({ data, onChange }) => {
         onSelect={(val) => onChange({ hasFoodHandling: val })}
       />
 
-      <div className="border-2 border-black rounded-lg p-4">
-        <p className="font-bold mb-2">¿Usás herramientas digitales?</p>
-        <div className="flex flex-wrap gap-2">
-          {DIGITAL_TOOLS_OPTIONS.map((tool) => {
-            const selected = data.digitalTools.includes(tool);
-            return (
-              <button
-                key={tool}
-                type="button"
-                onClick={() => toggleDigitalTool(tool)}
-                className={`min-h-[48px] px-3 py-2 font-bold border-2 border-black rounded-lg ${
-                  selected ? 'bg-black text-white' : 'bg-white text-black'
-                }`}
-              >
-                {selected ? '✓ ' : ''}
-                {tool}
-              </button>
-            );
-          })}
+      <div className="card card-border border-base-300 bg-base-100">
+        <div className="card-body p-4 gap-2">
+          <p className="font-bold text-accent">¿Usás herramientas digitales?</p>
+          <div className="flex flex-wrap gap-2">
+            {DIGITAL_TOOLS_OPTIONS.map((tool) => {
+              const selected = data.digitalTools.includes(tool);
+              return (
+                <button
+                  key={tool}
+                  type="button"
+                  aria-pressed={selected}
+                  onClick={() => toggleDigitalTool(tool)}
+                  className={`btn ${
+                    selected ? 'btn-primary' : 'btn-outline btn-primary'
+                  } min-h-[48px] px-3 py-2 text-base font-bold`}
+                >
+                  {selected && (
+                    <span className="text-secondary" aria-hidden="true">
+                      ✓
+                    </span>
+                  )}
+                  <span>{tool}</span>
+                </button>
+              );
+            })}
+          </div>
         </div>
       </div>
 
-      <div className="border-2 border-black rounded-lg p-4 space-y-4">
-        <div className="flex flex-wrap items-start justify-between gap-2">
-          <div className="min-w-0 flex-1">
-            <p className="font-extrabold">Referencias comprobables</p>
-            <p className="text-sm">Personas que puedan recomendar tu trabajo (ex encargado, cliente).</p>
+      <div className="card card-border border-base-300 bg-base-100">
+        <div className="card-body p-4 gap-4">
+          <div className="flex flex-wrap items-start justify-between gap-2">
+            <div className="min-w-[180px] flex-1">
+              <p className="font-extrabold text-accent">Referencias comprobables</p>
+              <p className="text-sm text-neutral">
+                Personas que puedan recomendar tu trabajo (ex encargado, cliente).
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() =>
+                onChange({
+                  references: [
+                    ...data.references,
+                    { id: createId(), name: '', relation: '', phone: '' },
+                  ],
+                })
+              }
+              className="btn btn-primary min-h-[44px] px-3 py-2 text-base font-bold shrink-0"
+            >
+              + Agregar
+            </button>
           </div>
-          <button
-            type="button"
-            onClick={() =>
-              onChange({
-                references: [
-                  ...data.references,
-                  { id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, name: '', relation: '', phone: '' },
-                ],
-              })
-            }
-            className="min-h-[44px] px-3 py-2 font-bold border-2 border-black rounded-lg bg-black text-white shrink-0"
-          >
-            + Agregar
-          </button>
-        </div>
 
-        {data.references.length === 0 ? (
-          <p className="text-sm text-neutral-600">
-            No agregaste referencias todavía. Tocá "+ Agregar" si querés incluir una o más.
-          </p>
-        ) : (
-          <div className="space-y-4">
-            {data.references.map((ref, idx) => (
-              <div key={ref.id} className="border-2 border-neutral-300 rounded-lg p-3 space-y-3">
-                <div className="flex items-center justify-between">
-                  <span className="font-bold text-sm">Referencia #{idx + 1}</span>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      onChange({
-                        references: data.references.filter((item) => item.id !== ref.id),
-                      })
-                    }
-                    className="px-2.5 py-1 text-sm font-bold border-2 border-black rounded-lg bg-white text-black"
-                  >
-                    Quitar
-                  </button>
+          {data.references.length === 0 ? (
+            <p className="text-sm text-neutral">
+              No agregaste referencias todavía. Tocá "+ Agregar" si querés incluir una o más.
+            </p>
+          ) : (
+            <div className="space-y-4">
+              {data.references.map((ref, idx) => (
+                <div key={ref.id} className="card card-border border-base-300 bg-base-200/50">
+                  <div className="card-body p-3 gap-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-bold text-sm text-accent">Referencia #{idx + 1}</span>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          onChange({
+                            references: data.references.filter((item) => item.id !== ref.id),
+                          })
+                        }
+                        className="btn btn-ghost min-h-[44px] px-3 text-sm font-bold border border-base-300 bg-base-100 shrink-0"
+                      >
+                        Quitar
+                      </button>
+                    </div>
+                    <fieldset className="fieldset p-0">
+                      <label className="fieldset-legend text-base font-bold text-base-content pb-1">
+                        Nombre
+                      </label>
+                      <input
+                        type="text"
+                        value={ref.name}
+                        onChange={(e) =>
+                          onChange({
+                            references: data.references.map((item) =>
+                              item.id === ref.id ? { ...item, name: e.target.value } : item
+                            ),
+                          })
+                        }
+                        placeholder="Ej: Marta Gómez"
+                        className="input input-primary w-full min-h-[52px] text-base bg-base-100"
+                      />
+                    </fieldset>
+                    <fieldset className="fieldset p-0">
+                      <label className="fieldset-legend text-base font-bold text-base-content pb-1">
+                        Relación
+                      </label>
+                      <input
+                        type="text"
+                        value={ref.relation}
+                        onChange={(e) =>
+                          onChange({
+                            references: data.references.map((item) =>
+                              item.id === ref.id ? { ...item, relation: e.target.value } : item
+                            ),
+                          })
+                        }
+                        placeholder="Ej: Ex encargada / Clienta"
+                        className="input input-primary w-full min-h-[52px] text-base bg-base-100"
+                      />
+                    </fieldset>
+                    <fieldset className="fieldset p-0">
+                      <label className="fieldset-legend text-base font-bold text-base-content pb-1">
+                        Teléfono
+                      </label>
+                      <input
+                        type="tel"
+                        inputMode="tel"
+                        value={ref.phone}
+                        onChange={(e) =>
+                          onChange({
+                            references: data.references.map((item) =>
+                              item.id === ref.id ? { ...item, phone: e.target.value } : item
+                            ),
+                          })
+                        }
+                        onBlur={() =>
+                          onChange({
+                            references: data.references.map((item) =>
+                              item.id === ref.id
+                                ? { ...item, phone: normalizePhoneDisplay(item.phone) }
+                                : item
+                            ),
+                          })
+                        }
+                        placeholder="Ej: 261 444 5678"
+                        className="input input-primary w-full min-h-[52px] text-base bg-base-100"
+                      />
+                    </fieldset>
+                  </div>
                 </div>
-                <div>
-                  <label className="block font-bold mb-1">Nombre</label>
-                  <input
-                    type="text"
-                    value={ref.name}
-                    onChange={(e) =>
-                      onChange({
-                        references: data.references.map((item) =>
-                          item.id === ref.id ? { ...item, name: e.target.value } : item
-                        ),
-                      })
-                    }
-                    placeholder="Ej: Marta Gómez"
-                    className="w-full min-h-[52px] px-3 py-2 border-2 border-black rounded-lg bg-white text-black"
-                  />
-                </div>
-                <div>
-                  <label className="block font-bold mb-1">Relación</label>
-                  <input
-                    type="text"
-                    value={ref.relation}
-                    onChange={(e) =>
-                      onChange({
-                        references: data.references.map((item) =>
-                          item.id === ref.id ? { ...item, relation: e.target.value } : item
-                        ),
-                      })
-                    }
-                    placeholder="Ej: Ex encargada / Clienta"
-                    className="w-full min-h-[52px] px-3 py-2 border-2 border-black rounded-lg bg-white text-black"
-                  />
-                </div>
-                <div>
-                  <label className="block font-bold mb-1">Teléfono</label>
-                  <input
-                    type="tel"
-                    inputMode="tel"
-                    value={ref.phone}
-                    onChange={(e) =>
-                      onChange({
-                        references: data.references.map((item) =>
-                          item.id === ref.id ? { ...item, phone: e.target.value } : item
-                        ),
-                      })
-                    }
-                    onBlur={() =>
-                      onChange({
-                        references: data.references.map((item) =>
-                          item.id === ref.id
-                            ? { ...item, phone: normalizePhoneDisplay(item.phone) }
-                            : item
-                        ),
-                      })
-                    }
-                    placeholder="Ej: 261 444 5678"
-                    className="w-full min-h-[52px] px-3 py-2 border-2 border-black rounded-lg bg-white text-black"
-                  />
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
+              ))}
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );

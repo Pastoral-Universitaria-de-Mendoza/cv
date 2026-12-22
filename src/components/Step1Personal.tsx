@@ -2,12 +2,14 @@ import React, { useRef, useState } from 'react';
 import { CVData } from '../types/cv';
 import { MENDOZA_LOCATIONS } from '../data/mendozaData';
 import { cropImageToSquare } from '../utils/imageCrop';
-import { normalizeName, normalizePhoneDisplay } from '../utils/formatters';
+import { formatDni, normalizeName, normalizePhoneDisplay } from '../utils/formatters';
 
 interface Step1Props {
   data: CVData;
   onChange: (updater: Partial<CVData>) => void;
 }
+
+const AGE_OPTIONS = Array.from({ length: 75 }, (_, i) => String(i + 16));
 
 export const Step1Personal: React.FC<Step1Props> = ({ data, onChange }) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -26,13 +28,14 @@ export const Step1Personal: React.FC<Step1Props> = ({ data, onChange }) => {
       setPhotoError(err instanceof Error ? err.message : 'No se pudo cargar la foto.');
     } finally {
       setIsProcessingPhoto(false);
+      e.target.value = '';
     }
   };
 
   return (
-    <div className="space-y-5">
-      <div>
-        <label htmlFor="fullName" className="block font-bold mb-1">
+    <div className="space-y-4">
+      <fieldset className="fieldset p-0">
+        <label htmlFor="fullName" className="fieldset-legend text-base font-bold text-base-content pb-1">
           Nombre y Apellido
         </label>
         <input
@@ -43,12 +46,12 @@ export const Step1Personal: React.FC<Step1Props> = ({ data, onChange }) => {
           onBlur={() => onChange({ fullName: normalizeName(data.fullName) })}
           placeholder="Ej: Juan Pérez"
           autoComplete="name"
-          className="w-full min-h-[52px] px-3 py-2 border-2 border-black rounded-lg bg-white text-black"
+          className="input input-primary w-full min-h-[52px] text-base"
         />
-      </div>
+      </fieldset>
 
-      <div>
-        <label htmlFor="phone" className="block font-bold mb-1">
+      <fieldset className="fieldset p-0">
+        <label htmlFor="phone" className="fieldset-legend text-base font-bold text-base-content pb-1">
           Teléfono (WhatsApp)
         </label>
         <input
@@ -60,12 +63,12 @@ export const Step1Personal: React.FC<Step1Props> = ({ data, onChange }) => {
           onBlur={() => onChange({ phone: normalizePhoneDisplay(data.phone) })}
           placeholder="Ej: 261 555 1234"
           autoComplete="tel"
-          className="w-full min-h-[52px] px-3 py-2 border-2 border-black rounded-lg bg-white text-black"
+          className="input input-primary w-full min-h-[52px] text-base"
         />
-      </div>
+      </fieldset>
 
-      <div>
-        <label htmlFor="altPhone" className="block font-bold mb-1">
+      <fieldset className="fieldset p-0">
+        <label htmlFor="altPhone" className="fieldset-legend text-base font-bold text-base-content pb-1">
           Teléfono alternativo (opcional)
         </label>
         <input
@@ -76,19 +79,19 @@ export const Step1Personal: React.FC<Step1Props> = ({ data, onChange }) => {
           onChange={(e) => onChange({ altPhone: e.target.value })}
           onBlur={() => onChange({ altPhone: normalizePhoneDisplay(data.altPhone) })}
           placeholder="Ej: 261 444 5678 (familiar o contacto)"
-          className="w-full min-h-[52px] px-3 py-2 border-2 border-black rounded-lg bg-white text-black"
+          className="input input-primary w-full min-h-[52px] text-base"
         />
-      </div>
+      </fieldset>
 
-      <div>
-        <label htmlFor="location" className="block font-bold mb-1">
+      <fieldset className="fieldset p-0">
+        <label htmlFor="location" className="fieldset-legend text-base font-bold text-base-content pb-1">
           Localidad / Departamento
         </label>
         <select
           id="location"
           value={data.location}
           onChange={(e) => onChange({ location: e.target.value })}
-          className="w-full min-h-[52px] px-3 py-2 border-2 border-black rounded-lg bg-white text-black"
+          className="select select-primary w-full min-h-[52px] text-base"
         >
           {MENDOZA_LOCATIONS.map((loc) => (
             <option key={loc} value={loc}>
@@ -96,10 +99,10 @@ export const Step1Personal: React.FC<Step1Props> = ({ data, onChange }) => {
             </option>
           ))}
         </select>
-      </div>
+      </fieldset>
 
-      <div>
-        <label htmlFor="email" className="block font-bold mb-1">
+      <fieldset className="fieldset p-0">
+        <label htmlFor="email" className="fieldset-legend text-base font-bold text-base-content pb-1">
           Email
         </label>
         <input
@@ -110,43 +113,50 @@ export const Step1Personal: React.FC<Step1Props> = ({ data, onChange }) => {
           onChange={(e) => onChange({ email: e.target.value })}
           placeholder="Ej: juanperez@gmail.com"
           autoComplete="email"
-          className="w-full min-h-[52px] px-3 py-2 border-2 border-black rounded-lg bg-white text-black"
+          className="input input-primary w-full min-h-[52px] text-base"
         />
-        <p className="text-sm mt-1">Si no tenés email, podés dejarlo vacío.</p>
-      </div>
+        <p className="label text-sm text-neutral whitespace-normal">
+          Si no tenés email, podés dejarlo vacío.
+        </p>
+      </fieldset>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <div>
-          <label htmlFor="ageOrBirth" className="block font-bold mb-1">
-            Edad o fecha nac.
+        <fieldset className="fieldset p-0 min-w-0">
+          <label htmlFor="ageOrBirth" className="fieldset-legend text-base font-bold text-base-content pb-1">
+            Edad
           </label>
-          <input
+          <select
             id="ageOrBirth"
-            type="text"
             value={data.ageOrBirth}
             onChange={(e) => onChange({ ageOrBirth: e.target.value })}
-            placeholder="Ej: 26 años / 14-05-1999"
-            className="w-full min-h-[52px] px-3 py-2 border-2 border-black rounded-lg bg-white text-black"
-          />
-        </div>
-        <div>
-          <label htmlFor="dniOrCuil" className="block font-bold mb-1">
-            DNI o CUIL
+            className="select select-primary w-full min-w-0 min-h-[52px] text-base"
+          >
+            <option value="">Seleccionar edad</option>
+            {AGE_OPTIONS.map((age) => (
+              <option key={age} value={age}>
+                {age} años
+              </option>
+            ))}
+          </select>
+        </fieldset>
+        <fieldset className="fieldset p-0 min-w-0">
+          <label htmlFor="dniOrCuil" className="fieldset-legend text-base font-bold text-base-content pb-1">
+            DNI
           </label>
           <input
             id="dniOrCuil"
             type="text"
             inputMode="numeric"
             value={data.dniOrCuil}
-            onChange={(e) => onChange({ dniOrCuil: e.target.value })}
+            onChange={(e) => onChange({ dniOrCuil: formatDni(e.target.value) })}
             placeholder="Ej: 39.456.789"
-            className="w-full min-h-[52px] px-3 py-2 border-2 border-black rounded-lg bg-white text-black"
+            className="input input-primary w-full min-w-0 min-h-[52px] text-base"
           />
-        </div>
+        </fieldset>
       </div>
 
-      <div>
-        <label htmlFor="linkedinOrPortfolio" className="block font-bold mb-1">
+      <fieldset className="fieldset p-0">
+        <label htmlFor="linkedinOrPortfolio" className="fieldset-legend text-base font-bold text-base-content pb-1">
           LinkedIn o Portfolio
         </label>
         <input
@@ -155,66 +165,71 @@ export const Step1Personal: React.FC<Step1Props> = ({ data, onChange }) => {
           value={data.linkedinOrPortfolio}
           onChange={(e) => onChange({ linkedinOrPortfolio: e.target.value })}
           placeholder="Ej: linkedin.com/in/tu-perfil"
-          className="w-full min-h-[52px] px-3 py-2 border-2 border-black rounded-lg bg-white text-black"
+          className="input input-primary w-full min-h-[52px] text-base"
         />
-      </div>
+      </fieldset>
 
       {/* Foto de perfil con recorte 1:1 */}
-      <div className="border-2 border-black rounded-lg p-4">
-        <p className="font-bold mb-1">Foto de perfil</p>
-        <p className="text-base font-semibold mb-3">
-          De frente, fondo liso, buena luz.
-        </p>
-
-        <input
-          ref={fileInputRef}
-          type="file"
-          accept="image/*"
-          onChange={handlePhotoSelect}
-          className="hidden"
-          aria-label="Subir foto desde galería o cámara"
-        />
-
-        {data.photoDataUrl ? (
-          <div className="flex items-center gap-4">
-            <img
-              src={data.photoDataUrl}
-              alt="Vista previa de tu foto"
-              className="w-24 h-24 object-cover border-2 border-black rounded-lg"
-            />
-            <div className="flex flex-col gap-2 flex-1">
-              <button
-                type="button"
-                onClick={() => fileInputRef.current?.click()}
-                className="min-h-[48px] px-3 py-2 border-2 border-black bg-white text-black font-bold rounded-lg"
-              >
-                Cambiar foto
-              </button>
-              <button
-                type="button"
-                onClick={() => onChange({ photoDataUrl: '' })}
-                className="min-h-[44px] px-3 py-1 border-2 border-black bg-white text-black text-base rounded-lg"
-              >
-                Quitar foto
-              </button>
-            </div>
+      <div className="card card-border border-base-300 bg-base-200/60 mt-2">
+        <div className="card-body p-4 gap-3">
+          <div>
+            <p className="font-bold text-accent">Foto de perfil</p>
+            <p className="text-base text-neutral">De frente, fondo liso, buena luz.</p>
           </div>
-        ) : (
-          <button
-            type="button"
-            disabled={isProcessingPhoto}
-            onClick={() => fileInputRef.current?.click()}
-            className="w-full min-h-[56px] px-4 py-3 border-2 border-black bg-black text-white font-bold rounded-lg active:bg-neutral-800"
-          >
-            {isProcessingPhoto ? 'Procesando foto...' : 'Subir foto desde galería o cámara'}
-          </button>
-        )}
 
-        {photoError && (
-          <p className="text-base font-bold mt-2 underline" role="alert">
-            {photoError}
-          </p>
-        )}
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/*"
+            onChange={handlePhotoSelect}
+            className="hidden"
+            aria-label="Subir foto desde galería o cámara"
+          />
+
+          {data.photoDataUrl ? (
+            <div className="flex items-center gap-3 sm:gap-4">
+              <div className="avatar shrink-0">
+                <div className="w-20 sm:w-24 rounded-field border-2 border-primary">
+                  <img src={data.photoDataUrl} alt="Vista previa de tu foto" />
+                </div>
+              </div>
+              <div className="flex flex-col gap-2 flex-1 min-w-0">
+                <button
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                  className="btn btn-outline btn-primary min-h-[48px] text-base font-bold"
+                >
+                  Cambiar foto
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onChange({ photoDataUrl: '' })}
+                  className="btn btn-ghost min-h-[44px] text-base border border-base-300 bg-base-100"
+                >
+                  Quitar foto
+                </button>
+              </div>
+            </div>
+          ) : (
+            <button
+              type="button"
+              disabled={isProcessingPhoto}
+              onClick={() => fileInputRef.current?.click()}
+              className="btn btn-primary btn-block min-h-[56px] py-3 text-base font-bold"
+            >
+              {isProcessingPhoto ? 'Procesando foto...' : 'Subir foto desde galería o cámara'}
+            </button>
+          )}
+
+          {photoError && (
+            <div
+              role="alert"
+              className="alert alert-warning alert-soft border-l-4 border-l-secondary text-base-content font-bold text-base py-2"
+            >
+              <span>{photoError}</span>
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );

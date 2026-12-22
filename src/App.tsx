@@ -1,11 +1,15 @@
+import { Suspense, lazy, useState } from 'react';
 import { useLocalStorageCV } from './hooks/useLocalStorageCV';
 import { WizardLayout } from './components/WizardLayout';
 import { Step1Personal } from './components/Step1Personal';
 import { Step2RubroProfile } from './components/Step2RubroProfile';
 import { Step3Experience } from './components/Step3Experience';
-import { Step4Education } from './components/Step4Education';
+import { Step4Education, isLanguageMissingLevel } from './components/Step4Education';
 import { Step5ValueRescue } from './components/Step5ValueRescue';
-import { Step6Review } from './components/Step6Review';
+
+const Step6Review = lazy(() =>
+  import('./components/Step6Review').then((m) => ({ default: m.Step6Review }))
+);
 
 const STEP_META: Record<number, { title: string; subtitle: string }> = {
   1: {
@@ -35,12 +39,22 @@ const STEP_META: Record<number, { title: string; subtitle: string }> = {
 };
 
 export function App() {
-  const { cvData, updateCV, currentStep, setCurrentStep, resetAll } = useLocalStorageCV();
+  const { cvData, updateCV, currentStep, setCurrentStep, resetAll, storageError } =
+    useLocalStorageCV();
+  const [showStep4Errors, setShowStep4Errors] = useState(false);
 
   const meta = STEP_META[currentStep] || STEP_META[1];
 
   const handleNext = () => {
+    if (currentStep === 4 && cvData.languages.some(isLanguageMissingLevel)) {
+      setShowStep4Errors(true);
+      document
+        .querySelector('[data-language-error="true"]')
+        ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
     if (currentStep < 6) {
+      setShowStep4Errors(false);
       setCurrentStep(currentStep + 1);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -48,6 +62,7 @@ export function App() {
 
   const handleBack = () => {
     if (currentStep > 1) {
+      setShowStep4Errors(false);
       setCurrentStep(currentStep - 1);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -62,20 +77,36 @@ export function App() {
       onBack={handleBack}
       onNext={currentStep < 6 ? handleNext : undefined}
     >
+      {storageError && (
+        <div role="alert" className="alert alert-warning alert-soft mb-4 border border-secondary text-base-content font-bold text-base">
+          <span>{storageError}</span>
+        </div>
+      )}
       {currentStep === 1 && <Step1Personal data={cvData} onChange={updateCV} />}
       {currentStep === 2 && <Step2RubroProfile data={cvData} onChange={updateCV} />}
       {currentStep === 3 && <Step3Experience data={cvData} onChange={updateCV} />}
-      {currentStep === 4 && <Step4Education data={cvData} onChange={updateCV} />}
+      {currentStep === 4 && (
+        <Step4Education data={cvData} onChange={updateCV} showErrors={showStep4Errors} />
+      )}
       {currentStep === 5 && <Step5ValueRescue data={cvData} onChange={updateCV} />}
       {currentStep === 6 && (
-        <Step6Review
-          data={cvData}
-          onGoToStep={(step) => {
-            setCurrentStep(step);
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-          }}
-          onResetAll={resetAll}
-        />
+        <Suspense
+          fallback={
+            <div className="flex items-center gap-3 font-bold text-neutral">
+              <span className="loading loading-spinner loading-sm text-secondary" aria-hidden="true" />
+              <span>Cargando revisión...</span>
+            </div>
+          }
+        >
+          <Step6Review
+            data={cvData}
+            onGoToStep={(step) => {
+              setCurrentStep(step);
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            onResetAll={resetAll}
+          />
+        </Suspense>
       )}
     </WizardLayout>
   );

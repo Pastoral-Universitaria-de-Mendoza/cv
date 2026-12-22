@@ -4,7 +4,7 @@ import { CVData } from '../types/cv';
 import { CVDocument } from '../pdf/CVDocument';
 import {
   buildPdfFilename,
-  formatPhoneForWaMe,
+  estimateCvWordCount,
   generateProfileSummary,
   normalizeName,
   normalizePhoneDisplay,
@@ -27,17 +27,33 @@ export const Step6Review: React.FC<Step6Props> = ({ data, onGoToStep, onResetAll
   const [shareMessage, setShareMessage] = useState('');
   const [confirmReset, setConfirmReset] = useState(false);
 
+  const allChecked = checks.phoneOk && checks.refOk && checks.nameOk;
+  const wordCount = estimateCvWordCount(data);
   const filename = buildPdfFilename(data.fullName);
   const displayName = normalizeName(data.fullName) || 'Postulante';
   const rubroLabel =
     RUBRO_OPTIONS.find((r) => r.id === data.rubro)?.label || 'Servicios generales';
+  const targetText = data.targetRole?.trim() || rubroLabel;
+  const whatsappMessage = `Hola, buen día. Soy ${displayName} de ${data.location}. Te envío mi currículum para postularme en ${targetText}. ¡Muchas gracias!`;
 
   const createPdfBlob = async (): Promise<Blob> => {
     const instance = pdf(<CVDocument data={data} />);
     return await instance.toBlob();
   };
 
+  const openWhatsAppFallback = () => {
+    const waUrl = `https://wa.me/?text=${encodeURIComponent(whatsappMessage)}`;
+    const opened = window.open(waUrl, '_blank', 'noopener,noreferrer');
+    if (!opened) {
+      window.location.href = waUrl;
+    }
+    setShareMessage(
+      'Se abrió WhatsApp con el mensaje listo. Recordá adjuntar el PDF que descargaste.'
+    );
+  };
+
   const handleDownloadPdf = async () => {
+    if (!allChecked || isGenerating) return;
     setIsGenerating(true);
     setShareMessage('');
     try {
@@ -46,10 +62,14 @@ export const Step6Review: React.FC<Step6Props> = ({ data, onGoToStep, onResetAll
       const a = document.createElement('a');
       a.href = url;
       a.download = filename;
+      a.rel = 'noopener';
       document.body.appendChild(a);
       a.click();
       a.remove();
-      URL.revokeObjectURL(url);
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+      setShareMessage(
+        `Se descargó "${filename}". Revisá las descargas de tu celular para enviarlo.`
+      );
     } catch {
       setShareMessage('Hubo un problema al generar el PDF. Probá de nuevo.');
     } finally {
@@ -58,233 +78,303 @@ export const Step6Review: React.FC<Step6Props> = ({ data, onGoToStep, onResetAll
   };
 
   const handleShareWhatsApp = async () => {
-    setIsGenerating(true);
+    if (!allChecked || isGenerating) return;
     setShareMessage('');
-    const prefilledText = `Hola, soy ${displayName} de ${data.location}. Te envío mi currículum para postularme en ${rubroLabel}. ¡Muchas gracias!`;
 
+    // Check file-sharing support synchronously so popup fallback keeps user gesture on iOS/Android
+    let canShareFiles = false;
+    if (typeof navigator.canShare === 'function') {
+      try {
+        canShareFiles = navigator.canShare({
+          files: [new File([''], filename, { type: 'application/pdf' })],
+        });
+      } catch {
+        canShareFiles = false;
+      }
+    }
+
+    if (!canShareFiles) {
+      openWhatsAppFallback();
+      return;
+    }
+
+    setIsGenerating(true);
     try {
       const blob = await createPdfBlob();
       const file = new File([blob], filename, { type: 'application/pdf' });
-
-      if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        await navigator.share({
-          title: `CV de ${displayName}`,
-          text: prefilledText,
-          files: [file],
-        });
-        setIsGenerating(false);
+      await navigator.share({
+        title: `CV de ${displayName}`,
+        text: whatsappMessage,
+        files: [file],
+      });
+    } catch (err) {
+      if (err instanceof Error && err.name === 'AbortError') {
         return;
       }
-    } catch {
-      // Fallback below if Web Share API is cancelled or unsupported
+      openWhatsAppFallback();
+    } finally {
+      setIsGenerating(false);
     }
-
-    // Fallback: open WhatsApp with pre-written message
-    const waPhone = formatPhoneForWaMe(data.phone);
-    const waUrl = waPhone
-      ? `https://wa.me/${waPhone}?text=${encodeURIComponent(prefilledText)}`
-      : `https://wa.me/?text=${encodeURIComponent(prefilledText)}`;
-    window.open(waUrl, '_blank', 'noopener,noreferrer');
-    setShareMessage(
-      'Se abrió WhatsApp con el mensaje listo. Recordá adjuntar el PDF que descargaste.'
-    );
-    setIsGenerating(false);
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {/* Resumen de datos con botones para editar */}
-      <div className="border-2 border-black rounded-lg p-4 space-y-3">
-        <div className="flex items-center justify-between">
-          <h2 className="font-extrabold text-lg">1. Datos Personales</h2>
-          <button
-            type="button"
-            onClick={() => onGoToStep(1)}
-            className="px-3 py-1 border-2 border-black rounded-lg font-bold text-base"
-          >
-            Editar
-          </button>
+      <div className="card card-border border-base-300 bg-base-100">
+        <div className="card-body p-4 gap-2">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="card-title font-extrabold text-lg text-accent">1. Datos Personales</h2>
+            <button
+              type="button"
+              onClick={() => onGoToStep(1)}
+              className="btn btn-outline btn-primary min-h-[44px] px-3 py-2 text-base font-bold shrink-0"
+            >
+              Editar
+            </button>
+          </div>
+          <p className="break-words">
+            <strong className="text-accent">Nombre:</strong> {displayName}
+          </p>
+          <p className="break-words">
+            <strong className="text-accent">WhatsApp:</strong>{' '}
+            {normalizePhoneDisplay(data.phone) || 'Sin cargar'}
+          </p>
+          <p className="break-words">
+            <strong className="text-accent">Localidad:</strong> {data.location}
+          </p>
         </div>
-        <p>
-          <strong>Nombre:</strong> {displayName}
-        </p>
-        <p>
-          <strong>WhatsApp:</strong> {normalizePhoneDisplay(data.phone) || 'Sin cargar'}
-        </p>
-        <p>
-          <strong>Localidad:</strong> {data.location}
-        </p>
       </div>
 
-      <div className="border-2 border-black rounded-lg p-4 space-y-2">
-        <div className="flex items-center justify-between">
-          <h2 className="font-extrabold text-lg">2. Perfil Profesional</h2>
-          <button
-            type="button"
-            onClick={() => onGoToStep(2)}
-            className="px-3 py-1 border-2 border-black rounded-lg font-bold text-base"
-          >
-            Editar
-          </button>
+      <div className="card card-border border-base-300 bg-base-100">
+        <div className="card-body p-4 gap-2">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="card-title font-extrabold text-lg text-accent">
+              2. Perfil Profesional
+            </h2>
+            <button
+              type="button"
+              onClick={() => onGoToStep(2)}
+              className="btn btn-outline btn-primary min-h-[44px] px-3 py-2 text-base font-bold shrink-0"
+            >
+              Editar
+            </button>
+          </div>
+          <p className="text-base break-words">
+            {data.customProfile?.trim() || generateProfileSummary(data)}
+          </p>
         </div>
-        <p className="text-base">{generateProfileSummary(data)}</p>
       </div>
 
-      <div className="border-2 border-black rounded-lg p-4 space-y-2">
-        <div className="flex items-center justify-between">
-          <h2 className="font-extrabold text-lg">3. Experiencia</h2>
-          <button
-            type="button"
-            onClick={() => onGoToStep(3)}
-            className="px-3 py-1 border-2 border-black rounded-lg font-bold text-base"
-          >
-            Editar
-          </button>
+      <div className="card card-border border-base-300 bg-base-100">
+        <div className="card-body p-4 gap-2">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="card-title font-extrabold text-lg text-accent">3. Experiencia</h2>
+            <button
+              type="button"
+              onClick={() => onGoToStep(3)}
+              className="btn btn-outline btn-primary min-h-[44px] px-3 py-2 text-base font-bold shrink-0"
+            >
+              Editar
+            </button>
+          </div>
+          <p>
+            {data.noFormalExperience || data.experiences.length === 0
+              ? 'Primer empleo formal'
+              : `${data.experiences.length} experiencia(s) cargada(s)`}
+          </p>
         </div>
-        <p>
-          {data.noFormalExperience || data.experiences.length === 0
-            ? 'Primer empleo formal'
-            : `${data.experiences.length} experiencia(s) cargada(s)`}
-        </p>
       </div>
 
-      <div className="border-2 border-black rounded-lg p-4 space-y-2">
-        <div className="flex items-center justify-between">
-          <h2 className="font-extrabold text-lg">4. Estudios</h2>
-          <button
-            type="button"
-            onClick={() => onGoToStep(4)}
-            className="px-3 py-1 border-2 border-black rounded-lg font-bold text-base"
-          >
-            Editar
-          </button>
+      <div className="card card-border border-base-300 bg-base-100">
+        <div className="card-body p-4 gap-2">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="card-title font-extrabold text-lg text-accent">4. Estudios</h2>
+            <button
+              type="button"
+              onClick={() => onGoToStep(4)}
+              className="btn btn-outline btn-primary min-h-[44px] px-3 py-2 text-base font-bold shrink-0"
+            >
+              Editar
+            </button>
+          </div>
+          <p>
+            {data.educationLevel}
+            {(data.educationLevel === 'Terciario' || data.educationLevel === 'Universitario') &&
+            data.educationCareer.trim()
+              ? `: ${data.educationCareer.trim()}`
+              : ''}{' '}
+            ({data.educationStatus}) — {data.courses.length} curso(s)
+          </p>
         </div>
-        <p>
-          {data.educationLevel} ({data.educationStatus}) — {data.courses.length} curso(s)
-        </p>
       </div>
 
-      {/* Checklist interactiva pre-envío */}
-      <div className="border-2 border-black rounded-lg p-4 space-y-3">
-        <h2 className="font-extrabold text-lg">Antes de descargar, revisá:</h2>
-
-        <label className="flex items-start gap-3 cursor-pointer">
-          <input
-            type="checkbox"
-            checked={checks.phoneOk}
-            onChange={(e) => setChecks({ ...checks, phoneOk: e.target.checked })}
-            className="w-6 h-6 mt-1 accent-black"
-          />
-          <span>Mi número de WhatsApp está bien escrito.</span>
-        </label>
-
-        <label className="flex items-start gap-3 cursor-pointer">
-          <input
-            type="checkbox"
-            checked={checks.refOk}
-            onChange={(e) => setChecks({ ...checks, refOk: e.target.checked })}
-            className="w-6 h-6 mt-1 accent-black"
-          />
-          <span>Si puse referencias, ya les avisé que pueden llamarlos.</span>
-        </label>
-
-        <label className="flex items-start gap-3 cursor-pointer">
-          <input
-            type="checkbox"
-            checked={checks.nameOk}
-            onChange={(e) => setChecks({ ...checks, nameOk: e.target.checked })}
-            className="w-6 h-6 mt-1 accent-black"
-          />
-          <span>Revisé que mi nombre y localidad estén correctos.</span>
-        </label>
-      </div>
+      {wordCount < 240 && (
+        <div
+          role="note"
+          className="alert alert-info alert-soft border-l-4 border-l-primary text-base-content text-sm"
+        >
+          <span>
+            Tu CV tiene aprox. <strong>{wordCount} palabras</strong>. Si querés destacar más en filtros
+            automáticos, podés sumar más tareas, herramientas o logros en el Paso 3, o cursos en el Paso 4.
+          </span>
+        </div>
+      )}
 
       {/* Mensaje listo para WhatsApp */}
-      <div className="border-2 border-black rounded-lg p-4 space-y-2 bg-neutral-50">
-        <div className="flex items-center justify-between gap-2">
-          <p className="font-extrabold text-sm">Mensaje listo para mandar por WhatsApp:</p>
-          <button
-            type="button"
-            onClick={() => {
-              const nameText = data.fullName.trim() ? data.fullName.trim() : 'Postulante';
-              const roleText = data.targetRole?.trim() ? ` para el puesto de ${data.targetRole.trim()}` : '';
-              const msg = `Hola, buen día. Mi nombre es ${nameText}. Te envío mi currículum para postularme${roleText}. Tengo muchas ganas de trabajar y aprender. ¡Muchas gracias!`;
-              navigator.clipboard?.writeText(msg);
-              setShareMessage('Mensaje copiado. Pegalo en WhatsApp junto con tu PDF.');
-            }}
-            className="px-3 py-1.5 text-sm font-bold border-2 border-black rounded-lg bg-white text-black"
-          >
-            Copiar mensaje
-          </button>
+      <div className="card card-border border-base-300 border-l-4 border-l-secondary bg-secondary/12">
+        <div className="card-body p-4 gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="font-extrabold text-sm text-accent">
+              Mensaje listo para WhatsApp
+            </p>
+            <button
+              type="button"
+              onClick={async () => {
+                if (!navigator.clipboard?.writeText) {
+                  setShareMessage('No se pudo copiar automático. Seleccioná el texto y copialo.');
+                  return;
+                }
+                try {
+                  await navigator.clipboard.writeText(whatsappMessage);
+                  setShareMessage('Mensaje copiado. Pegalo en WhatsApp junto con tu PDF.');
+                } catch {
+                  setShareMessage('No se pudo copiar automático. Seleccioná el texto y copialo.');
+                }
+              }}
+              className="btn btn-outline btn-primary bg-base-100 min-h-[44px] px-3 py-2 text-sm font-bold shrink-0"
+            >
+              Copiar mensaje
+            </button>
+          </div>
+          <p className="text-sm text-base-content break-words">"{whatsappMessage}"</p>
         </div>
-        <p className="text-sm text-neutral-800">
-          "Hola, buen día. Mi nombre es {data.fullName.trim() || 'Postulante'}. Te envío mi
-          currículum para postularme
-          {data.targetRole?.trim() ? ` para el puesto de ${data.targetRole.trim()}` : ''}. Tengo
-          muchas ganas de trabajar y aprender. ¡Muchas gracias!"
-        </p>
       </div>
 
-      {/* Acciones finales */}
-      <div className="space-y-3">
+      {/* Checklist pre-envío y acciones finales juntos */}
+      <div className="space-y-3 pt-1">
+        <div className="card card-border border-base-300 bg-base-200/60">
+          <div className="card-body p-4 gap-3">
+            <h2 className="card-title font-extrabold text-lg text-accent">
+              Antes de descargar, revisá:
+            </h2>
+
+            <label className="flex items-start gap-3 min-h-[44px] py-1 cursor-pointer">
+              <input
+                type="checkbox"
+                required
+                checked={checks.phoneOk}
+                onChange={(e) => setChecks((prev) => ({ ...prev, phoneOk: e.target.checked }))}
+                className="checkbox checkbox-primary mt-0.5 shrink-0"
+              />
+              <span>Mi número de WhatsApp está bien escrito.</span>
+            </label>
+
+            <label className="flex items-start gap-3 min-h-[44px] py-1 cursor-pointer">
+              <input
+                type="checkbox"
+                required
+                checked={checks.refOk}
+                onChange={(e) => setChecks((prev) => ({ ...prev, refOk: e.target.checked }))}
+                className="checkbox checkbox-primary mt-0.5 shrink-0"
+              />
+              <span>Si puse referencias, ya les avisé que pueden llamarlos.</span>
+            </label>
+
+            <label className="flex items-start gap-3 min-h-[44px] py-1 cursor-pointer">
+              <input
+                type="checkbox"
+                required
+                checked={checks.nameOk}
+                onChange={(e) => setChecks((prev) => ({ ...prev, nameOk: e.target.checked }))}
+                className="checkbox checkbox-primary mt-0.5 shrink-0"
+              />
+              <span>Revisé mi nombre, localidad y la ortografía de mis datos.</span>
+            </label>
+          </div>
+        </div>
+
+        {!allChecked && (
+          <p id="checklist-required-hint" className="text-sm font-bold text-neutral">
+            Marcá los 3 puntos de revisión de arriba para descargar o compartir tu CV.
+          </p>
+        )}
+
         <button
           type="button"
-          disabled={isGenerating}
+          disabled={isGenerating || !allChecked}
+          aria-describedby={!allChecked ? 'checklist-required-hint' : undefined}
           onClick={handleDownloadPdf}
-          className="w-full min-h-[56px] px-4 py-3 border-2 border-black bg-black text-white font-extrabold rounded-lg active:bg-neutral-800"
+          className="btn btn-primary btn-block min-h-[56px] min-w-0 overflow-hidden px-4 py-3 text-base font-extrabold"
         >
-          {isGenerating ? 'Generando PDF...' : `Descargar PDF (${filename})`}
+          {isGenerating ? (
+            <>
+              <span className="loading loading-spinner loading-sm" aria-hidden="true" />
+              <span>Generando PDF...</span>
+            </>
+          ) : (
+            <span className="max-w-full truncate" title={filename}>
+              Descargar PDF ({filename})
+            </span>
+          )}
         </button>
 
         <button
           type="button"
-          disabled={isGenerating}
+          disabled={isGenerating || !allChecked}
+          aria-describedby={!allChecked ? 'checklist-required-hint' : undefined}
           onClick={handleShareWhatsApp}
-          className="w-full min-h-[56px] px-4 py-3 border-2 border-black bg-white text-black font-extrabold rounded-lg active:bg-neutral-200"
+          className="btn btn-outline btn-primary btn-block min-h-[56px] py-3 text-base font-extrabold"
         >
           Compartir por WhatsApp
         </button>
 
         {shareMessage && (
-          <p className="text-base font-bold p-3 border-2 border-black rounded-lg" role="status">
-            {shareMessage}
-          </p>
+          <div
+            role="status"
+            className="alert alert-info alert-soft flex w-full min-w-0 max-w-full overflow-hidden border-2 border-primary text-base-content font-bold text-base"
+          >
+            <span className="w-full min-w-0 break-all">{shareMessage}</span>
+          </div>
         )}
       </div>
 
+      <div className="divider my-2" />
+
       {/* Botón para voluntarios */}
-      <div className="pt-4 border-t-2 border-black">
+      <div>
         {!confirmReset ? (
           <button
             type="button"
             onClick={() => setConfirmReset(true)}
-            className="w-full min-h-[52px] px-4 py-3 border-2 border-black bg-white text-black font-bold rounded-lg"
+            className="btn btn-ghost btn-block min-h-[52px] border border-base-300 text-base font-bold"
           >
             Borrar todo y empezar un CV nuevo
           </button>
         ) : (
-          <div className="border-2 border-black rounded-lg p-4 space-y-3">
-            <p className="font-bold">
-              ¿Seguro que querés borrar todos los datos para cargar otro vecino?
-            </p>
-            <div className="grid grid-cols-2 gap-3">
-              <button
-                type="button"
-                onClick={() => setConfirmReset(false)}
-                className="min-h-[52px] border-2 border-black bg-white text-black font-bold rounded-lg"
-              >
-                Cancelar
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setConfirmReset(false);
-                  onResetAll();
-                }}
-                className="min-h-[52px] border-2 border-black bg-black text-white font-bold rounded-lg"
-              >
-                Sí, borrar todo
-              </button>
+          <div className="card card-border border-2 border-secondary bg-secondary/12">
+            <div className="card-body p-4 gap-3">
+              <p className="font-bold text-accent">
+                ¿Seguro que querés borrar todos los datos para cargar otro vecino?
+              </p>
+              <div className="grid grid-cols-2 gap-3">
+                <button
+                  type="button"
+                  onClick={() => setConfirmReset(false)}
+                  className="btn btn-outline btn-primary bg-base-100 min-h-[52px] text-base font-bold"
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setConfirmReset(false);
+                    onResetAll();
+                  }}
+                  className="btn btn-primary min-h-[52px] text-base font-bold"
+                >
+                  Sí, borrar todo
+                </button>
+              </div>
             </div>
           </div>
         )}

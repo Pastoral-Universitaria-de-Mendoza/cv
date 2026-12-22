@@ -78,253 +78,253 @@ export const TASK_TRANSLATIONS: Record<RubroId, TaskChip[]> = {
   comercio: [
     {
       chip: 'Cobraba en caja',
-      formal: 'Manejo de caja, cobros en efectivo y medios de pago digitales.',
+      formal: 'Operé caja registradora, cobros en efectivo y pagos digitales con arqueo diario.',
     },
     {
       chip: 'Atendía gente',
-      formal: 'Atención al cliente y asesoramiento en mostrador.',
+      formal: 'Atendí clientes en mostrador con asesoramiento sobre productos y medios de pago.',
     },
     {
       chip: 'Ordenaba mercadería',
-      formal: 'Reposición de mercadería, control de stock y orden del salón.',
+      formal: 'Repuse mercadería, controlé stock y mantuve el orden del salón de ventas.',
     },
     {
       chip: 'Limpiaba el local',
-      formal: 'Mantenimiento general, higiene y orden del espacio de trabajo.',
+      formal: 'Aseguré la higiene y limpieza diaria del local y depósito.',
     },
     {
       chip: 'Tomaba pedidos por WhatsApp',
-      formal: 'Gestión de pedidos, consultas y ventas por canales digitales.',
+      formal: 'Gestioné pedidos, consultas y ventas por WhatsApp y canales digitales.',
     },
     {
       chip: 'Atendía por teléfono',
-      formal: 'Atención telefónica, registro de pedidos y resolución de consultas.',
+      formal: 'Atendí llamadas telefónicas, registré pedidos y respondí consultas de clientes.',
     },
     {
       chip: 'Armaba vidrieras / exhibidores',
-      formal: 'Armado de exhibidores y presentación de productos.',
+      formal: 'Armé vidrieras y exhibidores para mejorar la presentación de productos.',
     },
     {
       chip: 'Hacía inventario',
-      formal: 'Control de inventario y registro de faltantes.',
+      formal: 'Registré inventarios, fechas de vencimiento y faltantes de mercadería.',
     },
   ],
   gastronomia: [
     {
       chip: 'Ayudaba en la cocina',
-      formal: 'Asistencia en cocina, preparación de ingredientes y mise en place.',
+      formal: 'Asistí en cocina con lavado, corte de ingredientes y mise en place.',
     },
     {
       chip: 'Lavaba platos',
-      formal: 'Bacha, limpieza de utensilios y desinfección de áreas de cocina.',
+      formal: 'Realicé lavado de vajilla, limpieza de utensilios y desinfección de cocina.',
     },
     {
       chip: 'Atendía mesas',
-      formal: 'Atención de salón, toma de comandas y servicio al cliente.',
+      formal: 'Atendí mesas en salón, tomé comandas y coordiné entregas con cocina.',
     },
     {
       chip: 'Preparaba comidas rápidas',
-      formal: 'Elaboración de minutas, despacho ágil y control de calidad.',
+      formal: 'Preparé minutas y comidas rápidas con despacho ágil y control de calidad.',
     },
     {
       chip: 'Limpiaba la cocina',
-      formal: 'Cumplimiento de normas de higiene, bromatología y orden.',
+      formal: 'Apliqué normas de higiene, bromatología y orden en áreas de cocina.',
     },
     {
       chip: 'Armaba pizzas / empanadas',
-      formal: 'Elaboración de productos de panadería y rotisería según receta.',
+      formal: 'Elaboré pizzas, empanadas y productos de rotisería según receta.',
     },
     {
       chip: 'Atendía la barra',
-      formal: 'Atención de barra, preparación de bebidas y cobro.',
+      formal: 'Atendí la barra con preparación de bebidas, servicio rápido y cobro.',
     },
     {
       chip: 'Hacía delivery',
-      formal: 'Preparación y despacho de pedidos para entrega a domicilio.',
+      formal: 'Armé y despaché pedidos de delivery para entrega a domicilio.',
     },
   ],
   construccion: [
     {
       chip: 'Ayudante de albañil',
-      formal: 'Asistencia en obra, preparación de mezclas y traslado de materiales.',
+      formal: 'Asistí en obra con mezcla de materiales, acarreo y soporte general.',
     },
     {
       chip: 'Pintura y arreglos',
-      formal: 'Trabajos de pintura, terminaciones y mantenimiento edilicio.',
+      formal: 'Ejecuté tareas de pintura, terminaciones y arreglos de mantenimiento.',
     },
     {
       chip: 'Levantaba paredes / revoque',
-      formal: 'Tareas de albañilería general, mampostería y revoques.',
+      formal: 'Realicé tareas de albañilería, mampostería, carga y revoques.',
     },
     {
       chip: 'Cuidaba herramientas',
-      formal: 'Control, limpieza y resguardo de herramientas e insumos de obra.',
+      formal: 'Controlé, limpié y resguardé herramientas e insumos en obra.',
     },
     {
       chip: 'Plomería o electricidad básica',
-      formal: 'Instalaciones y reparaciones básicas de mantenimiento.',
+      formal: 'Resolví arreglos e instalaciones básicas de plomería y electricidad.',
     },
     {
       chip: 'Armaba andamios / hormigón',
-      formal: 'Armado de andamios, preparación de hormigón y colado.',
+      formal: 'Armé andamios y preparé hormigón para llenado en obra.',
     },
     {
       chip: 'Colocaba pisos / cerámicos',
-      formal: 'Colocación de pisos, revestimientos y cerámicos.',
+      formal: 'Coloqué pisos, cerámicos y revestimientos cuidando niveles y terminaciones.',
     },
     {
       chip: 'Herrería o soldadura',
-      formal: 'Tareas de herrería y soldadura básica.',
+      formal: 'Ejecuté trabajos básicos de herrería, corte y soldadura en taller u obra.',
     },
   ],
   limpieza: [
     {
       chip: 'Limpieza de casas u oficinas',
-      formal: 'Limpieza integral, desinfección y orden de ambientes.',
+      formal: 'Limpié y desinfecté casas u oficinas cuidando orden y superficies.',
     },
     {
       chip: 'Mantenimiento de parques o patios',
-      formal: 'Cuidado de espacios verdes, corte de césped y limpieza exterior.',
+      formal: 'Cuidé parques y patios con corte de césped y limpieza exterior.',
     },
     {
       chip: 'Lavado y planchado',
-      formal: 'Cuidado de indumentaria, lavado y organización textil.',
+      formal: 'Realicé lavado, planchado y organización de prendas e indumentaria.',
     },
     {
       chip: 'Control de productos',
-      formal: 'Uso responsable de insumos de limpieza y control de stock.',
+      formal: 'Administré insumos de limpieza con uso seguro y control de stock.',
     },
     {
       chip: 'Limpieza de vidrios',
-      formal: 'Limpieza de vidrios y superficies en altura con seguridad.',
+      formal: 'Limpié vidrios y aberturas aplicando medidas básicas de seguridad.',
     },
     {
       chip: 'Limpieza de baños y sanitarios',
-      formal: 'Higiene y desinfección de sanitarios según protocolo.',
+      formal: 'Higienicé y desinfecté baños y sanitarios según protocolo diario.',
     },
     {
       chip: 'Mantenimiento de piletas',
-      formal: 'Mantenimiento y limpieza de piletas.',
+      formal: 'Mantuve y limpié piletas con control de agua, filtrado y fondos.',
     },
   ],
   reparto: [
     {
       chip: 'Entregaba pedidos',
-      formal: 'Reparto y entrega puntual de pedidos a domicilio en tiempo y forma.',
+      formal: 'Entregué pedidos a domicilio cumpliendo horarios y rutas asignadas.',
     },
     {
       chip: 'Cargaba y descargaba',
-      formal: 'Carga, descarga y acomodamiento seguro de mercadería.',
+      formal: 'Cargué, descargué y ubiqué mercadería cuidando su estado y orden.',
     },
     {
       chip: 'Cobraba entregas',
-      formal: 'Cobranza en destino, rendición de valores y trato con clientes.',
+      formal: 'Cobré pedidos en destino con rendición diaria de efectivo y pagos.',
     },
     {
       chip: 'Conozco las calles de Mendoza',
-      formal: 'Amplio conocimiento de recorridos y zonas del Gran Mendoza.',
+      formal: 'Optimicé recorridos gracias al conocimiento de calles del Gran Mendoza.',
     },
     {
       chip: 'Reparto en moto',
-      formal: 'Reparto en moto cumpliendo tiempos y normas de tránsito.',
+      formal: 'Repartí pedidos en moto respetando plazos y normas de tránsito.',
     },
     {
       chip: 'Armaba pedidos / depósito',
-      formal: 'Preparación de pedidos y orden de depósito.',
+      formal: 'Armé pedidos y ordené mercadería en depósito para despacho diario.',
     },
     {
       chip: 'Manejaba camioneta / utilitario',
-      formal: 'Conducción de vehículo utilitario para entregas.',
+      formal: 'Conduje camioneta o utilitario para reparto y traslado de carga.',
     },
   ],
   rural: [
     {
       chip: 'Cosecha de uva / fruta',
-      formal: 'Cosecha manual, selección y cuidado de la producción.',
+      formal: 'Coseché uva y fruta de forma manual, con selección y cuidado del producto.',
     },
     {
       chip: 'Poda y atado',
-      formal: 'Tareas culturales de viñedo y frutales: poda, atado y desbrote.',
+      formal: 'Realicé tareas de viñedo y frutales: poda, atado y desbrote.',
     },
     {
       chip: 'Embalaje y empaque',
-      formal: 'Clasificación, embalaje y preparación de cajones para despacho.',
+      formal: 'Clasifiqué, embalé y preparé cajones de producción para despacho.',
     },
     {
       chip: 'Riego y mantenimiento',
-      formal: 'Control de riego, limpieza de acequias y mantenimiento de finca.',
+      formal: 'Controlé turnos de riego, limpieza de acequias y orden de finca.',
     },
     {
       chip: 'Manejo de tractor',
-      formal: 'Operación de tractor y maquinaria agrícola básica.',
+      formal: 'Operé tractor y maquinaria agrícola básica en tareas de campo.',
     },
     {
       chip: 'Fumigación / tratamientos',
-      formal: 'Aplicación de tratamientos fitosanitarios con elementos de protección.',
+      formal: 'Apliqué tratamientos fitosanitarios usando elementos de protección.',
     },
     {
       chip: 'Trabajo en finca / viñedo',
-      formal: 'Tareas generales de finca y viñedo durante toda la temporada.',
+      formal: 'Apoyé tareas generales de finca y viñedo durante la temporada.',
     },
   ],
   cuidado: [
     {
       chip: 'Cuidado de niños',
-      formal: 'Acompañamiento, cuidado y recreación de niños con responsabilidad.',
+      formal: 'Cuidé niños con apoyo en rutinas diarias, comidas y recreación.',
     },
     {
       chip: 'Cuidado de adultos mayores',
-      formal: 'Asistencia diaria, acompañamiento y apoyo a adultos mayores.',
+      formal: 'Asistí a adultos mayores en su rutina diaria, compañía y movilidad.',
     },
     {
       chip: 'Preparaba comidas',
-      formal: 'Preparación de alimentos y asistencia en tareas del hogar.',
+      formal: 'Preparé comidas caseras y colaboré con tareas básicas del hogar.',
     },
     {
       chip: 'Acompañaba a turnos médicos',
-      formal: 'Organización de horarios, medicación y acompañamiento a trámites.',
+      formal: 'Organicé horarios de medicación y acompañé a turnos médicos y trámites.',
     },
     {
       chip: 'Ayuda con higiene personal',
-      formal: 'Asistencia en higiene y cuidado personal con respeto y paciencia.',
+      formal: 'Asistí en higiene y cuidado personal con trato respetuoso.',
     },
     {
       chip: 'Ayuda escolar',
-      formal: 'Apoyo en tareas escolares y rutinas diarias.',
+      formal: 'Acompañé tareas escolares, lectura y organización de horarios.',
     },
     {
       chip: 'Limpieza del hogar',
-      formal: 'Limpieza y orden del hogar.',
+      formal: 'Limpié y ordené ambientes del hogar cuidando higiene y detalles.',
     },
   ],
   otros: [
     {
       chip: 'Atendía clientes',
-      formal: 'Atención cordial al público y resolución de consultas.',
+      formal: 'Atendí clientes al público y resolví consultas con trato cordial.',
     },
     {
       chip: 'Trabajos varios por cuenta propia',
-      formal: 'Realización de tareas operativas generales de forma independiente, con rápida adaptación.',
+      formal: 'Ejecuté trabajos operativos por cuenta propia con orden y trato directo.',
     },
     {
       chip: 'Carga y orden',
-      formal: 'Organización de materiales, carga y mantenimiento del orden.',
+      formal: 'Movilicé carga, ordené materiales y mantuve limpio el área de trabajo.',
     },
     {
       chip: 'Manejo de dinero',
-      formal: 'Cobros, manejo responsable de efectivo y rendición diaria.',
+      formal: 'Cobré servicios y rendí efectivo diario con control responsable.',
     },
     {
       chip: 'Ventas puerta a puerta',
-      formal: 'Venta directa y trato personalizado con clientes.',
+      formal: 'Realicé venta directa y seguimiento personalizado de clientes.',
     },
     {
       chip: 'Trabajo en eventos',
-      formal: 'Colaboración en armado, atención y desarmado de eventos.',
+      formal: 'Apoyé armado, atención al público y desarmado en eventos.',
     },
     {
       chip: 'Seguridad / control de acceso',
-      formal: 'Control de ingreso, rondas y registro de novedades.',
+      formal: 'Controlé accesos, recorrí sectores y registré novedades de turno.',
     },
   ],
 };
@@ -332,5 +332,11 @@ export const TASK_TRANSLATIONS: Record<RubroId, TaskChip[]> = {
 export function translateTaskChip(rubro: RubroId, chipText: string): string {
   const list = TASK_TRANSLATIONS[rubro] || TASK_TRANSLATIONS.otros;
   const found = list.find((item) => item.chip === chipText);
-  return found ? found.formal : chipText;
+  if (found) return found.formal;
+  // Keep formal translation if the user switched rubro after selecting chips
+  for (const tasks of Object.values(TASK_TRANSLATIONS)) {
+    const match = tasks.find((item) => item.chip === chipText);
+    if (match) return match.formal;
+  }
+  return chipText;
 }
