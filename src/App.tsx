@@ -1,0 +1,84 @@
+import { useLocalStorageCV } from './hooks/useLocalStorageCV';
+import { WizardLayout } from './components/WizardLayout';
+import { Step1Personal } from './components/Step1Personal';
+import { Step2RubroProfile } from './components/Step2RubroProfile';
+import { Step3Experience } from './components/Step3Experience';
+import { Step4Education } from './components/Step4Education';
+import { Step5ValueRescue } from './components/Step5ValueRescue';
+import { Step6Review } from './components/Step6Review';
+
+const STEP_META: Record<number, { title: string; subtitle: string }> = {
+  1: {
+    title: 'Tus datos personales',
+    subtitle: 'Completá cómo te llamás y dónde te pueden contactar.',
+  },
+  2: {
+    title: '¿Qué trabajo buscás?',
+    subtitle: 'Elegí el rubro y tus puntos fuertes. Armamos tu perfil por vos.',
+  },
+  3: {
+    title: 'Experiencia laboral',
+    subtitle: 'Contanos dónde trabajaste o si buscás tu primer empleo.',
+  },
+  4: {
+    title: 'Estudios y cursos',
+    subtitle: 'Sumá tu nivel escolar y cualquier curso o taller de oficio.',
+  },
+  5: {
+    title: 'Datos que suman valor',
+    subtitle: 'Respondé rápido Sí o No. Esto te destaca frente a otros candidatos.',
+  },
+  6: {
+    title: 'Revisá y descargá tu CV',
+    subtitle: 'Chequeá que esté todo bien y compartilo por WhatsApp.',
+  },
+};
+
+export function App() {
+  const { cvData, updateCV, currentStep, setCurrentStep, resetAll } = useLocalStorageCV();
+
+  const meta = STEP_META[currentStep] || STEP_META[1];
+
+  const handleNext = () => {
+    if (currentStep < 6) {
+      setCurrentStep(currentStep + 1);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+
+  const handleBack = () => {
+    if (currentStep > 1) {
+      setCurrentStep(currentStep - 1);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+
+  return (
+    <WizardLayout
+      currentStep={currentStep}
+      totalSteps={6}
+      title={meta.title}
+      subtitle={meta.subtitle}
+      onBack={handleBack}
+      onNext={currentStep < 6 ? handleNext : undefined}
+    >
+      {currentStep === 1 && <Step1Personal data={cvData} onChange={updateCV} />}
+      {currentStep === 2 && <Step2RubroProfile data={cvData} onChange={updateCV} />}
+      {currentStep === 3 && <Step3Experience data={cvData} onChange={updateCV} />}
+      {currentStep === 4 && <Step4Education data={cvData} onChange={updateCV} />}
+      {currentStep === 5 && <Step5ValueRescue data={cvData} onChange={updateCV} />}
+      {currentStep === 6 && (
+        <Step6Review
+          data={cvData}
+          onGoToStep={(step) => {
+            setCurrentStep(step);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }}
+          onResetAll={resetAll}
+        />
+      )}
+    </WizardLayout>
+  );
+}
+
+export default App;
