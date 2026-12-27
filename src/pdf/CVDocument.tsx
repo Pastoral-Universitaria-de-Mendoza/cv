@@ -212,7 +212,7 @@ export const CVDocument: React.FC<{ data: CVData }> = ({ data }) => {
     .join(' | ');
 
   const availability: string[] = [];
-  if (data.fullTimeOrRotating === true) availability.push('Full-time y turnos rotativos');
+  if (data.fullTimeOrRotating === true) availability.push('Full-time');
   if ((data.preferredShifts || []).length > 0)
     availability.push(`Turnos (${(data.preferredShifts || []).join(', ')})`);
   if (data.weekendsAvailable === true) availability.push('Fines de semana');

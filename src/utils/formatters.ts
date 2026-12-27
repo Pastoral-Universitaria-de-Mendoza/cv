@@ -234,7 +234,7 @@ export function generateProfileSummary(data: CVData): string {
   } else if (data.immediateStart === true) {
     sentences.push('Tengo disponibilidad inmediata.');
   } else if (location && data.fullTimeOrRotating === true) {
-    sentences.push(`Disponible en ${location}, full-time y rotativo.`);
+    sentences.push(`Disponible en ${location}, full-time.`);
   } else if (location) {
     sentences.push(`Disponible en ${location}.`);
   }
@@ -291,7 +291,7 @@ export function estimateCvWordCount(data: CVData): number {
 
   let hasAvail = false;
   if (data.fullTimeOrRotating === true) {
-    parts.push('Full-time y turnos rotativos');
+    parts.push('Full-time');
     hasAvail = true;
   }
   if ((data.preferredShifts || []).length > 0) {

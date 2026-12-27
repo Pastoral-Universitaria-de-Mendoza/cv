@@ -68,7 +68,7 @@ export const Step5ValueRescue: React.FC<Step5Props> = ({ data, onChange }) => {
   return (
     <div className="space-y-4">
       <YesNoQuestion
-        question="¿Tenés disponibilidad horaria full-time o turnos rotativos?"
+        question="¿Tenés disponibilidad Full Time?"
         value={data.fullTimeOrRotating}
         onSelect={(val) => onChange({ fullTimeOrRotating: val })}
       />
