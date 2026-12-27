@@ -10,6 +10,7 @@ import {
   normalizePhoneDisplay,
 } from '../utils/formatters';
 import { RUBRO_OPTIONS } from '../data/mendozaData';
+import { FieldTag } from './FieldTag';
 
 interface Step6Props {
   data: CVData;
@@ -255,7 +256,7 @@ export const Step6Review: React.FC<Step6Props> = ({ data, onGoToStep, onResetAll
         <div className="card card-border border-base-300 bg-base-200/60">
           <div className="card-body p-4 gap-3">
             <h2 className="card-title font-extrabold text-lg text-accent">
-              Antes de descargar, revisá:
+              Antes de descargar, revisá: <FieldTag variant="required" />
             </h2>
 
             <label className="flex items-start gap-3 min-h-[44px] py-1 cursor-pointer">

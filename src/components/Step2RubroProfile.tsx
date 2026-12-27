@@ -2,16 +2,24 @@ import React, { useLayoutEffect, useRef, useState } from 'react';
 import { CVData } from '../types/cv';
 import { RUBRO_OPTIONS, STRENGTH_OPTIONS } from '../data/mendozaData';
 import { generateProfileSummary } from '../utils/formatters';
+import { FieldTag } from './FieldTag';
 
 const MAX_PROFILE_HEIGHT = 280;
 const INITIAL_STRENGTHS_COUNT = Math.ceil(STRENGTH_OPTIONS.length / 2);
 
+export function isCustomRubroMissing(data: CVData): boolean {
+  return data.rubro === 'otros' && !data.customRubro.trim();
+}
+
 interface Step2Props {
   data: CVData;
   onChange: (updater: Partial<CVData>) => void;
+  showErrors?: boolean;
 }
 
-export const Step2RubroProfile: React.FC<Step2Props> = ({ data, onChange }) => {
+export const Step2RubroProfile: React.FC<Step2Props> = ({ data, onChange, showErrors = false }) => {
+  const customRubroMissing = isCustomRubroMissing(data);
+  const showCustomRubroError = showErrors && customRubroMissing;
   const toggleStrength = (strength: string) => {
     const exists = data.strengths.includes(strength);
     if (exists) {
@@ -73,23 +81,34 @@ export const Step2RubroProfile: React.FC<Step2Props> = ({ data, onChange }) => {
         {data.rubro === 'otros' && (
           <fieldset className="fieldset p-0 mt-3">
             <label htmlFor="customRubro" className="fieldset-legend text-base font-bold text-base-content pb-1">
-              ¿Qué trabajo buscás?
+              ¿Qué trabajo buscás? <FieldTag variant="required" />
             </label>
             <input
               id="customRubro"
               type="text"
+              required
+              aria-required="true"
+              aria-invalid={showCustomRubroError || undefined}
+              aria-describedby={showCustomRubroError ? 'customRubro-error' : undefined}
               value={data.customRubro}
               onChange={(e) => onChange({ customRubro: e.target.value })}
               placeholder="Ej: Peluquería, Costura, Seguridad"
-              className="input input-primary w-full min-h-[52px] text-base"
+              className={`input ${
+                showCustomRubroError ? 'input-error' : 'input-primary'
+              } w-full min-h-[52px] text-base`}
             />
+            {showCustomRubroError && (
+              <p id="customRubro-error" role="alert" className="mt-1 text-sm font-bold text-error">
+                Escribí qué trabajo buscás antes de continuar.
+              </p>
+            )}
           </fieldset>
         )}
       </div>
 
       <fieldset className="fieldset p-0">
         <label htmlFor="targetRole" className="fieldset-legend text-base font-bold text-base-content pb-1">
-          Puesto al que te postulás
+          Puesto al que te postulás <FieldTag variant="optional" />
         </label>
         <input
           id="targetRole"
@@ -102,7 +121,9 @@ export const Step2RubroProfile: React.FC<Step2Props> = ({ data, onChange }) => {
       </fieldset>
 
       <div>
-        <p className="font-bold mb-1">Elegí 2 o 3 fortalezas tuyas:</p>
+        <p className="font-bold mb-1">
+          Elegí 2 o 3 fortalezas tuyas: <FieldTag variant="optional" />
+        </p>
         <div className="mb-3 flex items-center gap-2">
           <span className="badge badge-soft badge-primary font-bold">
             Seleccionadas: {data.strengths.length} de 3
@@ -146,7 +167,7 @@ export const Step2RubroProfile: React.FC<Step2Props> = ({ data, onChange }) => {
         <div className="card-body p-4 gap-2">
           <div className="flex items-center justify-between gap-2">
             <p className="font-bold text-base text-accent">
-              Así se va a leer tu Perfil Profesional:
+              Así se va a leer tu Perfil Profesional: <FieldTag variant="optional" />
             </p>
             {data.customProfile?.trim() ? (
               <button

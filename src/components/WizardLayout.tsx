@@ -4,6 +4,7 @@ interface WizardLayoutProps {
   currentStep: number;
   totalSteps: number;
   title: string;
+  titleBadge?: React.ReactNode;
   subtitle?: string;
   onBack?: () => void;
   onNext?: () => void;
@@ -14,6 +15,7 @@ export const WizardLayout: React.FC<WizardLayoutProps> = ({
   currentStep,
   totalSteps,
   title,
+  titleBadge,
   subtitle,
   onBack,
   onNext,
@@ -62,8 +64,9 @@ export const WizardLayout: React.FC<WizardLayoutProps> = ({
 
       {/* Contenido principal */}
       <main className="wizard-main flex-1 px-4 pt-5 pb-[calc(6.25rem+env(safe-area-inset-bottom))] max-w-xl w-full mx-auto">
-        <h1 className="text-2xl font-extrabold text-accent tracking-tight mb-1.5 leading-tight">
-          {title}
+        <h1 className="text-2xl font-extrabold text-accent tracking-tight mb-1.5 leading-tight flex flex-wrap items-center">
+          <span>{title}</span>
+          {titleBadge}
         </h1>
         {subtitle && (
           <p className="text-base text-neutral mb-5 leading-snug max-w-[60ch]">{subtitle}</p>

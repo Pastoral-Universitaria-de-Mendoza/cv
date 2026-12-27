@@ -1,6 +1,7 @@
 import React from 'react';
 import { CVData, Course, EducationLevel, EducationStatus, LanguageSkill } from '../types/cv';
 import { createId } from '../utils/formatters';
+import { FieldTag } from './FieldTag';
 
 interface Step4Props {
   data: CVData;
@@ -107,7 +108,7 @@ export const Step4Education: React.FC<Step4Props> = ({ data, onChange, showError
               htmlFor="educationCareer"
               className="fieldset-legend text-base font-bold text-base-content pb-1"
             >
-              Carrera
+              Carrera <FieldTag variant="optional" />
             </label>
             <input
               id="educationCareer"
@@ -127,7 +128,7 @@ export const Step4Education: React.FC<Step4Props> = ({ data, onChange, showError
         <div className="grid grid-cols-1 sm:grid-cols-[1fr_auto] sm:items-end gap-3 pt-3">
           <fieldset className="fieldset p-0 min-w-0">
             <label htmlFor="educationInstitution" className="fieldset-legend text-base font-bold text-base-content pb-1">
-              {isHigherEdu ? 'Universidad o institución' : 'Escuela'}
+              {isHigherEdu ? 'Universidad o institución' : 'Escuela'} <FieldTag variant="optional" />
             </label>
             <input
               id="educationInstitution"
@@ -140,7 +141,7 @@ export const Step4Education: React.FC<Step4Props> = ({ data, onChange, showError
           </fieldset>
           <fieldset className="fieldset p-0 min-w-0">
             <label htmlFor="educationYear" className="fieldset-legend text-base font-bold text-base-content pb-1">
-              {yearMeta.label}
+              {yearMeta.label} <FieldTag variant="optional" />
             </label>
             <input
               id="educationYear"
@@ -160,7 +161,7 @@ export const Step4Education: React.FC<Step4Props> = ({ data, onChange, showError
       <div className="space-y-4">
         <div>
           <h2 className="font-extrabold text-lg text-accent">
-            Cursos de oficios o capacitaciones
+            Cursos de oficios o capacitaciones <FieldTag variant="optional" />
           </h2>
           <p className="text-base text-neutral">Ej: CCT, talleres municipales, cursos cortos.</p>
         </div>
@@ -219,7 +220,9 @@ export const Step4Education: React.FC<Step4Props> = ({ data, onChange, showError
 
       <div className="space-y-4">
         <div>
-          <h2 className="font-extrabold text-lg text-accent">Idiomas</h2>
+          <h2 className="font-extrabold text-lg text-accent">
+            Idiomas <FieldTag variant="optional" />
+          </h2>
           <p className="text-base text-neutral">Ej: Español nativo, Inglés básico, Portugués.</p>
         </div>
 
@@ -328,7 +331,7 @@ export const Step4Education: React.FC<Step4Props> = ({ data, onChange, showError
 
                 <div>
                   <span id={levelLabelId} className="block font-bold mb-1.5">
-                    Nivel{missingLevel && <span className="text-error"> (obligatorio)</span>}
+                    Nivel <FieldTag variant="required" />
                   </span>
                   <div
                     role="group"

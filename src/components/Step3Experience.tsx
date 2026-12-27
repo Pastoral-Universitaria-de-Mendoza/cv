@@ -2,6 +2,7 @@ import React from 'react';
 import { CVData, WorkExperience } from '../types/cv';
 import { TASK_TRANSLATIONS, translateTaskChip } from '../data/mendozaData';
 import { createId } from '../utils/formatters';
+import { FieldTag } from './FieldTag';
 
 const CURRENT_YEAR = new Date().getFullYear();
 const YEAR_OPTIONS = Array.from({ length: CURRENT_YEAR - 1970 + 1 }, (_, i) => String(CURRENT_YEAR - i));
@@ -77,7 +78,7 @@ export const Step3Experience: React.FC<Step3Props> = ({ data, onChange }) => {
           <div className="card-body p-4 gap-3">
             <div>
               <p className="font-bold text-base text-accent">
-                Trabajos independientes, oficios o tareas comunitarias (opcional)
+                Trabajos independientes, oficios o tareas comunitarias <FieldTag variant="optional" />
               </p>
               <p className="text-sm text-neutral">
                 Elegí las tareas que ya sabés hacer para sumarlas a tu experiencia:
@@ -318,7 +319,7 @@ export const Step3Experience: React.FC<Step3Props> = ({ data, onChange }) => {
 
                 <fieldset className="fieldset p-0">
                   <label className="fieldset-legend text-base font-bold text-base-content pb-1">
-                    Otra tarea, herramienta o logro (opcional)
+                    Otra tarea, herramienta o logro <FieldTag variant="optional" />
                   </label>
                   <input
                     type="text"

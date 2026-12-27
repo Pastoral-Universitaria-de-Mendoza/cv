@@ -3,6 +3,7 @@ import { CVData } from '../types/cv';
 import { MENDOZA_LOCATIONS } from '../data/mendozaData';
 import { cropImageToSquare } from '../utils/imageCrop';
 import { formatDni, normalizeName, normalizePhoneDisplay } from '../utils/formatters';
+import { FieldTag } from './FieldTag';
 
 interface Step1Props {
   data: CVData;
@@ -69,7 +70,7 @@ export const Step1Personal: React.FC<Step1Props> = ({ data, onChange }) => {
 
       <fieldset className="fieldset p-0">
         <label htmlFor="altPhone" className="fieldset-legend text-base font-bold text-base-content pb-1">
-          Teléfono alternativo (opcional)
+          Teléfono alternativo <FieldTag variant="optional" />
         </label>
         <input
           id="altPhone"
@@ -103,7 +104,7 @@ export const Step1Personal: React.FC<Step1Props> = ({ data, onChange }) => {
 
       <fieldset className="fieldset p-0">
         <label htmlFor="email" className="fieldset-legend text-base font-bold text-base-content pb-1">
-          Email
+          Email <FieldTag variant="optional" />
         </label>
         <input
           id="email"
@@ -123,7 +124,7 @@ export const Step1Personal: React.FC<Step1Props> = ({ data, onChange }) => {
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <fieldset className="fieldset p-0 min-w-0">
           <label htmlFor="ageOrBirth" className="fieldset-legend text-base font-bold text-base-content pb-1">
-            Edad
+            Edad <FieldTag variant="optional" />
           </label>
           <select
             id="ageOrBirth"
@@ -141,7 +142,7 @@ export const Step1Personal: React.FC<Step1Props> = ({ data, onChange }) => {
         </fieldset>
         <fieldset className="fieldset p-0 min-w-0">
           <label htmlFor="dniOrCuil" className="fieldset-legend text-base font-bold text-base-content pb-1">
-            DNI
+            DNI <FieldTag variant="optional" />
           </label>
           <input
             id="dniOrCuil"
@@ -157,7 +158,7 @@ export const Step1Personal: React.FC<Step1Props> = ({ data, onChange }) => {
 
       <fieldset className="fieldset p-0">
         <label htmlFor="linkedinOrPortfolio" className="fieldset-legend text-base font-bold text-base-content pb-1">
-          LinkedIn o Portfolio
+          LinkedIn o Portfolio <FieldTag variant="optional" />
         </label>
         <input
           id="linkedinOrPortfolio"
@@ -173,7 +174,9 @@ export const Step1Personal: React.FC<Step1Props> = ({ data, onChange }) => {
       <div className="card card-border border-base-300 bg-base-200/60 mt-2">
         <div className="card-body p-4 gap-3">
           <div>
-            <p className="font-bold text-accent">Foto de perfil</p>
+            <p className="font-bold text-accent">
+              Foto de perfil <FieldTag variant="optional" />
+            </p>
             <p className="text-base text-neutral">De frente, fondo liso, buena luz.</p>
           </div>
 

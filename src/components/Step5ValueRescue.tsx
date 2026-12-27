@@ -2,6 +2,7 @@ import React from 'react';
 import { CVData, LicenseCategory, MobilityType } from '../types/cv';
 import { DIGITAL_TOOLS_OPTIONS } from '../data/mendozaData';
 import { createId, normalizePhoneDisplay } from '../utils/formatters';
+import { FieldTag } from './FieldTag';
 
 interface Step5Props {
   data: CVData;
@@ -229,7 +230,9 @@ export const Step5ValueRescue: React.FC<Step5Props> = ({ data, onChange }) => {
         <div className="card-body p-4 gap-4">
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div className="min-w-[180px] flex-1">
-              <p className="font-extrabold text-accent">Referencias comprobables</p>
+              <p className="font-extrabold text-accent">
+                Referencias comprobables <FieldTag variant="optional" />
+              </p>
               <p className="text-sm text-neutral">
                 Personas que puedan recomendar tu trabajo (ex encargado, cliente).
               </p>
